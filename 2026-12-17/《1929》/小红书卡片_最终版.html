@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小红书最终版卡片 · 1929</title>
+<style>
+  :root {
+    --bg: #F6F3EC; --surface: #FFFFFF; --surface-tint: #EFECE3;
+    --ink: #181818; --ink-soft: #4A4A46; --ink-muted: #7C7971; --line: #DED9CC;
+    --accent: #B83A2A; --accent-soft: #F7E8E5; --teal: #1D5A61; --teal-soft: #E5F0F1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #232321; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .gallery { display: flex; flex-wrap: wrap; gap: 32px; padding: 40px; justify-content: center; }
+  body.single-mode { background: var(--bg); overflow: hidden; }
+  body.single-mode .gallery { padding: 0; gap: 0; display: block; }
+  .card { width: 1080px; height: 1440px; background: var(--bg); position: relative; display: flex; flex-direction: column; padding: 68px 76px 60px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.35); background-image: radial-gradient(rgba(24,24,24,0.055) 1px, transparent 1px); background-size: 28px 28px; }
+  body.single-mode .card { display: none; box-shadow: none; }
+  body.single-mode .card.active { display: flex; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 2px solid var(--ink); margin-bottom: 44px; flex-shrink: 0; gap: 16px; }
+  .brand { font-size: 24px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink); white-space: nowrap; }
+  .series-tag { font-size: 22px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.06em; text-align: right; white-space: nowrap; }
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .bottom-bar { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1.5px solid var(--line); margin-top: 32px; flex-shrink: 0; gap: 16px; }
+  .page-num { font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: 0.08em; white-space: nowrap; }
+  .page-num span { color: var(--ink-muted); font-weight: 500; }
+  .swipe-hint { font-size: 22px; color: var(--ink-muted); font-weight: 500; text-align: right; white-space: nowrap; }
+  .eyebrow { display: inline-flex; align-items: center; align-self: flex-start; padding: 10px 22px; border-radius: 999px; font-size: 24px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 28px; white-space: nowrap; }
+  .eyebrow.red { background: var(--accent-soft); color: var(--accent); }
+  .eyebrow.teal { background: var(--teal-soft); color: var(--teal); }
+  .eyebrow.dark { background: var(--ink); color: #F6F3EC; }
+  .h1-cover { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 62px; font-weight: 800; line-height: 1.28; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 40px; }
+  .h1-cover .hl { color: var(--accent); }
+  .h2-page { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 48px; font-weight: 800; line-height: 1.28; color: var(--ink); margin-bottom: 34px; }
+  .book-card { background: var(--surface); border: 2px solid var(--ink); border-radius: 20px; padding: 34px 40px; margin-bottom: 34px; box-shadow: 10px 10px 0 var(--ink); }
+  .book-en { font-size: 22px; font-weight: 700; color: var(--teal); letter-spacing: 0.02em; margin-bottom: 10px; line-height: 1.35; }
+  .book-zh { font-size: 40px; font-weight: 800; color: var(--ink); margin-bottom: 14px; }
+  .book-meta { font-size: 23px; color: var(--ink-soft); line-height: 1.5; }
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+  .stat-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 26px 24px; }
+  .stat-val { font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1.1; margin-bottom: 8px; white-space: nowrap; }
+  .stat-val.teal { color: var(--teal); }
+  .stat-val.dark { color: var(--ink); }
+  .stat-label { font-size: 22px; color: var(--ink-soft); font-weight: 500; white-space: nowrap; }
+  .cover-footer-box { margin-top: auto; background: var(--ink); color: #F6F3EC; border-radius: 16px; padding: 28px 34px; font-size: 25px; line-height: 1.55; font-weight: 500; }
+  .cover-footer-box strong { color: #F2B5A7; }
+  .hero-metric { display: flex; align-items: center; gap: 30px; background: var(--accent); color: #FFFFFF; border-radius: 20px; padding: 32px 38px; margin-bottom: 32px; }
+  .hero-metric-num { font-size: 56px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .hero-metric-desc { font-size: 25px; line-height: 1.48; opacity: 0.96; }
+  .point-list { display: flex; flex-direction: column; gap: 22px; flex: 1; }
+  .point-item { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 32px; display: flex; gap: 22px; align-items: flex-start; }
+  .point-num { width: 48px; height: 48px; border-radius: 12px; background: var(--ink); color: #FFF; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .point-title { font-size: 30px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  .point-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .compare-stack { display: flex; flex-direction: column; gap: 24px; flex: 1; }
+  .era-card { background: var(--surface); border-radius: 20px; padding: 32px 36px; border: 1.5px solid var(--line); border-left: 10px solid var(--teal); }
+  .era-card.after { border-left-color: var(--accent); }
+  .era-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; gap: 16px; }
+  .era-time { font-size: 24px; font-weight: 800; color: var(--teal); letter-spacing: 0.04em; white-space: nowrap; }
+  .era-card.after .era-time { color: var(--accent); }
+  .era-badge { font-size: 21px; font-weight: 700; padding: 6px 16px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); text-align: right; white-space: nowrap; }
+  .era-card.after .era-badge { background: var(--accent-soft); color: var(--accent); }
+  .era-title { font-size: 32px; font-weight: 800; margin-bottom: 12px; color: var(--ink); }
+  .era-body { font-size: 25px; line-height: 1.6; color: var(--ink-soft); }
+  .takeaway-banner { margin-top: auto; background: var(--surface-tint); border: 1.5px solid var(--ink); border-radius: 16px; padding: 26px 32px; font-size: 26px; line-height: 1.56; font-weight: 700; color: var(--ink); }
+  .flow-stack { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .flow-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .flow-step { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 8px; }
+  .flow-title { font-size: 31px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+  .flow-desc { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .flow-arrow { text-align: center; font-size: 28px; font-weight: 800; color: var(--ink-muted); line-height: 1; }
+  .rating-panel { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 34px; margin-bottom: 24px; }
+  .rating-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+  .rating-score { font-size: 40px; font-weight: 800; color: var(--ink); }
+  .rating-score span { font-size: 24px; color: var(--ink-muted); font-weight: 500; margin-left: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; font-size: 22px; color: var(--ink-soft); }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-label { width: 84px; font-weight: 700; white-space: nowrap; }
+  .bar-track { flex: 1; height: 18px; background: var(--surface-tint); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--teal); }
+  .bar-fill.low { background: var(--accent); }
+  .bar-pct { width: 72px; text-align: right; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .pros-cons { display: flex; flex-direction: column; gap: 20px; flex: 1; }
+  .review-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 32px; }
+  .review-box.pros { border-top: 8px solid var(--teal); }
+  .review-box.cons { border-top: 8px solid var(--accent); }
+  .review-head { font-size: 29px; font-weight: 800; margin-bottom: 12px; }
+  .review-box.pros .review-head { color: var(--teal); }
+  .review-box.cons .review-head { color: var(--accent); }
+  .review-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .review-list li { font-size: 24px; line-height: 1.55; color: var(--ink-soft); padding-left: 24px; position: relative; }
+  .review-list li::before { content: "•"; position: absolute; left: 4px; font-weight: 800; color: var(--ink); }
+  .verdict-grid { display: flex; flex-direction: column; gap: 22px; margin-bottom: 24px; }
+  .verdict-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .verdict-card.yes { border-left: 10px solid var(--teal); }
+  .verdict-card.skip { border-left: 10px solid var(--ink-muted); }
+  .verdict-title { font-size: 30px; font-weight: 800; margin-bottom: 10px; color: var(--ink); }
+  .verdict-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .quote-card { background: var(--ink); color: #F6F3EC; border-radius: 20px; padding: 26px 36px; margin-bottom: 22px; }
+  .quote-en { font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-style: italic; line-height: 1.4; margin-bottom: 10px; color: #F2B5A7; }
+  .quote-zh { font-size: 23px; line-height: 1.48; color: #F6F3EC; font-weight: 600; }
+  .cta-bar { margin-top: auto; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 16px; padding: 24px 32px; text-align: center; font-size: 25px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="gallery">
+  <section class="card" data-card="1">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">GOODREADS 2025 历史传记决赛</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">2025 最佳历史与传记 · 决赛前列</div>
+      <h1 class="h1-cover">道指三年暴跌 <span class="hl">89%</span>，<br>华尔街当年怎么把自己玩崩？</h1>
+      <div class="book-card">
+        <div class="book-en">1929: Inside the Greatest Crash in History – and How It Shattered a Nation</div>
+        <div class="book-zh">《1929》（简中版《1929：华尔街大崩盘内幕》）</div>
+        <div class="book-meta">作者：Andrew Ross Sorkin（《大而不倒》作者） · 2025 年出版</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-val">4.14</div>
+          <div class="stat-label">Goodreads 均分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val teal">3.8万+</div>
+          <div class="stat-label">海外读者评分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val dark">3,500+</div>
+          <div class="stat-label">真实书评提炼</div>
+        </div>
+      </div>
+      <div class="cover-footer-box">
+        <strong>理性拆书导览：</strong>大银行硬顶美联储 × 救市主席暗中做空 × 佩科拉听证会改制
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">01 <span>/ 06</span></div>
+      <div class="swipe-hint">左滑看核心干货 →</div>
+    </div>
+  </section>
+
+  <section class="card" data-card="2">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">1929 · 核心脉络</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">01 / 反常识起点</div>
+      <h2 class="h2-page">崩盘不是哪天突然来的，<br>是银行把信贷直接灌进股市</h2>
+      <div class="hero-metric">
+        <div class="hero-metric-num">-89%</div>
+        <div class="hero-metric-desc">道指从 1929 年 9 月 381 点一路跌到 1932 年 7 月 41 点，美国失业率随后冲上 25%。</div>
+      </div>
+      <div class="point-list">
+        <div class="point-item">
+          <div class="point-num">1</div>
+          <div>
+            <div class="point-title">花旗掌门公然顶撞美联储放水</div>
+            <div class="point-body">国家城市银行掌门查尔斯·米切尔大力兜售「平民资本主义」，公开无视美联储口头警告，把银行资金直接放给保证金炒股。</div>
+          </div>
+        </div>
+        <div class="point-item">
+          <div class="point-num">2</div>
+          <div>
+            <div class="point-title">十月那几天只是漫长坠落的开头</div>
+            <div class="point-body">人们总记得黑色星期二，实际上市场花了将近三年才真正触底，上千万美国家庭在无存款保险时代看着银行倒闭、积蓄清零。</div>
+          </div>
+        </div>
+        <div class="point-item">
+          <div class="point-num">3</div>
+          <div>
+            <div class="point-title">每次泡沫里都有「这一次不一样」</div>
+            <div class="point-body">索尔金用当年报纸和日记还原出同样的话术，只要出现新金融工具或新技术叙事，所有人就相信旧规矩已经过时。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">02 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：救市大佬的双面操作 →</div>
+    </div>
+  </section>
+
+  <section class="card" data-card="3">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">1929 · 关键人物对比</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">02 / 危机幕后账本</div>
+      <h2 class="h2-page">台前凑 2.4 亿美元护盘，<br>台后却有人做空自家银行</h2>
+      <div class="compare-stack">
+        <div class="era-card">
+          <div class="era-head">
+            <div class="era-time">1929.10.24 · 摩根办公室</div>
+            <div class="era-badge">联合护盘</div>
+          </div>
+          <div class="era-title">托马斯·拉蒙特凑出六大银行托底</div>
+          <div class="era-body">黑色星期四午后，摩根合伙人拉蒙特召集银行家凑出 2.4 亿美元进场托单，短暂稳住成交牌价，却根本挡不住随后几天的全球抛压。</div>
+        </div>
+        <div class="era-card after">
+          <div class="era-head">
+            <div class="era-time">事后调查 · 利益冲突曝光</div>
+            <div class="era-badge">暗中做空</div>
+          </div>
+          <div class="era-title">大通掌门阿尔伯特·威金一边救市一边做空</div>
+          <div class="era-body">后来参议院调查揭开底牌，参加救市会议的大通银行老板威金竟在危机期间偷偷做空自家银行股票大赚一笔，彻底击穿公众信任。</div>
+        </div>
+        <div class="takeaway-banner">
+          书里最刺痛人的细节：没有分业监管与信息披露时，坐在救市会议桌旁的人，往往也是最早利用内幕消息套利离场的人。
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">03 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：崩盘如何改写金融规则 →</div>
+    </div>
+  </section>
+
+  <section class="card" data-card="4">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">1929 · 机制拆解</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">03 / 三步倒逼改制</div>
+      <h2 class="h2-page">一场大萧条，如何逼出<br>现代金融的三大监管铁律？</h2>
+      <div class="flow-stack">
+        <div class="flow-card">
+          <div class="flow-step">STEP 01 · 信贷失控</div>
+          <div class="flow-title">商业银行与投机盘混用资金</div>
+          <div class="flow-desc">储户放在银行里的普通存款被拿去承销高风险证券、给保证金账户配资，股市一跌立刻连累银行挤兑。</div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-card">
+          <div class="flow-step">STEP 02 · 佩科拉听证会</div>
+          <div class="flow-title">「华尔街猎犬」当众晒出高管账本</div>
+          <div class="flow-desc">参议院首席律师费迪南德·佩科拉公开质询米切尔、摩根合伙人及避税清单，民愤彻底倒向强监管。</div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-card">
+          <div class="flow-step">STEP 03 · 立法立规</div>
+          <div class="flow-title">分业法案 + 存款保险 + 证监会</div>
+          <div class="flow-desc">1933 年《格拉斯-斯蒂格尔法案》把吸储银行与高风险投资切开，配套成立 FDIC 存款保险与 SEC，立下延续半世纪的防线。</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">04 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：Goodreads 正反书评 →</div>
+    </div>
+  </section>
+
+  <section class="card" data-card="5">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">1929 · 海外口碑</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">04 / 三千条书评两面看</div>
+      <h2 class="h2-page">Goodreads 读者在夸什么、批什么？</h2>
+      <div class="rating-panel">
+        <div class="rating-top">
+          <div class="rating-score">4.14 <span>/ 5.0（3.8万+评分）</span></div>
+        </div>
+        <div class="bar-row"><div class="bar-label">5 星</div><div class="bar-track"><div class="bar-fill" style="width: 36%"></div></div><div class="bar-pct">36%</div></div>
+        <div class="bar-row"><div class="bar-label">4 星</div><div class="bar-track"><div class="bar-fill" style="width: 44%"></div></div><div class="bar-pct">44%</div></div>
+        <div class="bar-row"><div class="bar-label">3 星</div><div class="bar-track"><div class="bar-fill low" style="width: 16%"></div></div><div class="bar-pct">16%</div></div>
+        <div class="bar-row"><div class="bar-label">1-2 星</div><div class="bar-track"><div class="bar-fill low" style="width: 3%"></div></div><div class="bar-pct">3%</div></div>
+      </div>
+      <div class="pros-cons">
+        <div class="review-box pros">
+          <div class="review-head">高赞好评（为什么打高分）</div>
+          <ul class="review-list">
+            <li>《大而不倒》作者功力稳健，把大萧条前夜的贪婪、狂妄与救市焦灼写得像电影一样抓人。</li>
+            <li>不靠枯燥宏观模型，而是紧紧盯住米切尔、利弗莫尔和参议员卡特·格拉斯的人物纠葛。</li>
+          </ul>
+        </div>
+        <div class="review-box cons">
+          <div class="review-head">犀利差评（为什么打中低分）</div>
+          <ul class="review-list">
+            <li>部分想学经济机制的读者嫌交易与货币理论着墨太少，更像一部华尔街人物群像传记。</li>
+            <li>历史事件与当代科技泡沫的相似感太强，不少读者表示看完反而替当下的周期发慌。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">05 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：30 秒阅读决策 →</div>
+    </div>
+  </section>
+
+  <section class="card" data-card="6">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">1929 · 阅读决策</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">05 / 值不值得啃原书</div>
+      <h2 class="h2-page">30 秒决定：这本书适合谁读？</h2>
+      <div class="verdict-grid">
+        <div class="verdict-card yes">
+          <div class="verdict-title">推荐读原书的人</div>
+          <div class="verdict-body">喜欢《大而不倒》那类群像叙事史，好奇百年商业周期里人性狂热、内幕博弈与监管立法怎么落地的人，简体中文版《1929：华尔街大崩盘内幕》已出版。</div>
+        </div>
+        <div class="verdict-card skip">
+          <div class="verdict-title">看完这 6 页就够了的人</div>
+          <div class="verdict-body">寻找纯宏观经济学论文或数据模型推演的读者。拿走「银行资金入市—联合护盘失灵—佩科拉改制」这三条主线就已经掌握精华。</div>
+        </div>
+      </div>
+      <div class="quote-card">
+        <div class="quote-en">“Temptation has driven human folly for centuries, whether the serpent in the Garden of Eden or the market manias of cryptocurrency or artificial intelligence. Each wave seduces us into thinking that we've learned from history and, this time, we can't be fooled. Then it happens again. This is how it happened in 1929.”</div>
+        <div class="quote-zh">几百年来，诱惑一直在驱使人类犯傻，每轮热潮都让人误以为这次吸取了教训不会再上当，随后重蹈覆辙，1929 年正是如此。</div>
+      </div>
+      <div class="cta-bar">你印象最深的历史周期故事是哪一部？评论区交流</div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">06 <span>/ 06</span></div>
+      <div class="swipe-hint">收藏备用 · 持续更新海外榜首拆书</div>
+    </div>
+  </section>
+</div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const cardNum = params.get('card');
+  if (cardNum) {
+    document.body.classList.add('single-mode');
+    const target = document.querySelector(`.card[data-card="${cardNum}"]`);
+    if (target) target.classList.add('active');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# macOS system files
+.DS_Store
+._*
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Temporary files
+*.tmp
+*.swp
+*~

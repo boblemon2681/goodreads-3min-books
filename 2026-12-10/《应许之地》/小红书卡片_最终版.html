@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小红书最终版卡片 · 应许之地</title>
+<style>
+  :root {
+    --bg: #F6F3EC;
+    --surface: #FFFFFF;
+    --surface-tint: #EFECE3;
+    --ink: #181818;
+    --ink-soft: #4A4A46;
+    --ink-muted: #7C7971;
+    --line: #DED9CC;
+    --accent: #B83A2A;
+    --accent-soft: #F7E8E5;
+    --teal: #1D5A61;
+    --teal-soft: #E5F0F1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #232321; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .gallery { display: flex; flex-wrap: wrap; gap: 32px; padding: 40px; justify-content: center; }
+  body.single-mode { background: var(--bg); overflow: hidden; }
+  body.single-mode .gallery { padding: 0; gap: 0; display: block; }
+
+  .card {
+    width: 1080px; height: 1440px; background: var(--bg); position: relative;
+    display: flex; flex-direction: column; padding: 68px 76px 60px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    background-image: radial-gradient(rgba(24,24,24,0.055) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  body.single-mode .card { display: none; box-shadow: none; }
+  body.single-mode .card.active { display: flex; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 2px solid var(--ink); margin-bottom: 44px; flex-shrink: 0; }
+  .brand { font-size: 24px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink); white-space: nowrap; }
+  .series-tag { font-size: 22px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.06em; text-align: right; white-space: nowrap; }
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .bottom-bar { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1.5px solid var(--line); margin-top: 32px; flex-shrink: 0; }
+  .page-num { font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: 0.08em; white-space: nowrap; }
+  .page-num span { color: var(--ink-muted); font-weight: 500; }
+  .swipe-hint { font-size: 22px; color: var(--ink-muted); font-weight: 500; text-align: right; white-space: nowrap; }
+
+  .eyebrow { display: inline-flex; align-items: center; align-self: flex-start; padding: 10px 22px; border-radius: 999px; font-size: 24px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 28px; white-space: nowrap; }
+  .eyebrow.red { background: var(--accent-soft); color: var(--accent); }
+  .eyebrow.teal { background: var(--teal-soft); color: var(--teal); }
+  .eyebrow.dark { background: var(--ink); color: #F6F3EC; }
+
+  .h1-cover { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 58px; font-weight: 800; line-height: 1.28; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 40px; }
+  .h1-cover .hl { color: var(--accent); }
+  .h2-page { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 50px; font-weight: 800; line-height: 1.28; color: var(--ink); margin-bottom: 34px; }
+
+  .book-card { background: var(--surface); border: 2px solid var(--ink); border-radius: 20px; padding: 34px 40px; margin-bottom: 34px; box-shadow: 10px 10px 0 var(--ink); }
+  .book-en { font-size: 22px; font-weight: 700; color: var(--teal); letter-spacing: 0.02em; margin-bottom: 10px; }
+  .book-zh { font-size: 40px; font-weight: 800; color: var(--ink); margin-bottom: 14px; }
+  .book-meta { font-size: 23px; color: var(--ink-soft); line-height: 1.5; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+  .stat-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 26px 24px; }
+  .stat-val { font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1.1; margin-bottom: 8px; white-space: nowrap; }
+  .stat-val.teal { color: var(--teal); }
+  .stat-val.dark { color: var(--ink); }
+  .stat-label { font-size: 22px; color: var(--ink-soft); font-weight: 500; white-space: nowrap; }
+  .cover-footer-box { margin-top: auto; background: var(--ink); color: #F6F3EC; border-radius: 16px; padding: 28px 34px; font-size: 25px; line-height: 1.55; font-weight: 500; }
+  .cover-footer-box strong { color: #F2B5A7; }
+
+  .hero-metric { display: flex; align-items: center; gap: 30px; background: var(--accent); color: #FFFFFF; border-radius: 20px; padding: 32px 38px; margin-bottom: 32px; }
+  .hero-metric-num { font-size: 56px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .hero-metric-desc { font-size: 25px; line-height: 1.48; opacity: 0.96; }
+
+  .point-list { display: flex; flex-direction: column; gap: 22px; flex: 1; }
+  .point-item { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 32px; display: flex; gap: 22px; align-items: flex-start; }
+  .point-num { width: 48px; height: 48px; border-radius: 12px; background: var(--ink); color: #FFF; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .point-title { font-size: 30px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  .point-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+
+  .compare-stack { display: flex; flex-direction: column; gap: 24px; flex: 1; }
+  .era-card { background: var(--surface); border-radius: 20px; padding: 32px 36px; border: 1.5px solid var(--line); border-left: 10px solid var(--teal); }
+  .era-card.after { border-left-color: var(--accent); }
+  .era-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; gap: 16px; }
+  .era-time { font-size: 24px; font-weight: 800; color: var(--teal); letter-spacing: 0.04em; white-space: nowrap; }
+  .era-card.after .era-time { color: var(--accent); }
+  .era-badge { font-size: 21px; font-weight: 700; padding: 6px 16px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); text-align: right; white-space: nowrap; }
+  .era-card.after .era-badge { background: var(--accent-soft); color: var(--accent); }
+  .era-title { font-size: 32px; font-weight: 800; margin-bottom: 12px; color: var(--ink); }
+  .era-body { font-size: 25px; line-height: 1.6; color: var(--ink-soft); }
+  .takeaway-banner { margin-top: auto; background: var(--surface-tint); border: 1.5px solid var(--ink); border-radius: 16px; padding: 26px 32px; font-size: 26px; line-height: 1.56; font-weight: 700; color: var(--ink); }
+
+  .flow-stack { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .flow-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .flow-step { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 8px; }
+  .flow-title { font-size: 31px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+  .flow-desc { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .flow-arrow { text-align: center; font-size: 28px; font-weight: 800; color: var(--ink-muted); line-height: 1; }
+
+  .rating-panel { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 34px; margin-bottom: 24px; }
+  .rating-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+  .rating-score { font-size: 40px; font-weight: 800; color: var(--ink); }
+  .rating-score span { font-size: 24px; color: var(--ink-muted); font-weight: 500; margin-left: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; font-size: 22px; color: var(--ink-soft); }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-label { width: 84px; font-weight: 700; white-space: nowrap; }
+  .bar-track { flex: 1; height: 18px; background: var(--surface-tint); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--teal); }
+  .bar-fill.low { background: var(--accent); }
+  .bar-pct { width: 72px; text-align: right; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+  .pros-cons { display: flex; flex-direction: column; gap: 20px; flex: 1; }
+  .review-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 32px; }
+  .review-box.pros { border-top: 8px solid var(--teal); }
+  .review-box.cons { border-top: 8px solid var(--accent); }
+  .review-head { font-size: 29px; font-weight: 800; margin-bottom: 12px; }
+  .review-box.pros .review-head { color: var(--teal); }
+  .review-box.cons .review-head { color: var(--accent); }
+  .review-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .review-list li { font-size: 24px; line-height: 1.55; color: var(--ink-soft); padding-left: 24px; position: relative; }
+  .review-list li::before { content: "•"; position: absolute; left: 4px; font-weight: 800; color: var(--ink); }
+
+  .verdict-grid { display: flex; flex-direction: column; gap: 22px; margin-bottom: 24px; }
+  .verdict-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .verdict-card.yes { border-left: 10px solid var(--teal); }
+  .verdict-card.skip { border-left: 10px solid var(--ink-muted); }
+  .verdict-title { font-size: 30px; font-weight: 800; margin-bottom: 10px; color: var(--ink); }
+  .verdict-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .quote-card { background: var(--ink); color: #F6F3EC; border-radius: 20px; padding: 34px 38px; margin-bottom: 22px; }
+  .quote-en { font-family: Georgia, "Times New Roman", serif; font-size: 27px; font-style: italic; line-height: 1.44; margin-bottom: 14px; color: #F2B5A7; }
+  .quote-zh { font-size: 26px; line-height: 1.5; color: #F6F3EC; font-weight: 600; }
+  .cta-bar { margin-top: auto; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 16px; padding: 24px 32px; text-align: center; font-size: 25px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="gallery">
+
+  <!-- CARD 1: COVER -->
+  <section class="card" data-card="1">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">GOODREADS 2020 回忆录 #1</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">2020 年度最佳回忆录 · 第 1 名（8.1万+票）</div>
+      <h1 class="h1-cover">当上总统之后，<br>为什么法案还得在 <span class="hl">60 票</span> 里磨？</h1>
+
+      <div class="book-card">
+        <div class="book-en">A Promised Land</div>
+        <div class="book-zh">《应许之地》</div>
+        <div class="book-meta">作者：Barack Obama（贝拉克·奥巴马） · 2020 年 11 月出版（有繁体版）</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-val">4.31</div>
+          <div class="stat-label">Goodreads 均分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val teal">29万+</div>
+          <div class="stat-label">海外读者评分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val dark">2.25万+</div>
+          <div class="stat-label">真实书评提炼</div>
+        </div>
+      </div>
+
+      <div class="cover-footer-box">
+        <strong>理性拆书导览：</strong>白宫决策幕后 × 参议院 60 票门槛 × 医改与突袭复盘
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">01 <span>/ 06</span></div>
+      <div class="swipe-hint">左滑看核心干货 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 2: CORE PARADOX -->
+  <section class="card" data-card="2">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">应许之地 · 反常识起点</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">01 / 白宫并不像外界以为的铁板一块</div>
+      <h2 class="h2-page">手握总统印章之后，<br>反而天天被议事规则卡住</h2>
+
+      <div class="hero-metric">
+        <div class="hero-metric-num">768 页</div>
+        <div class="hero-metric-desc">全书只写到 2011 年第一任期中段，七百多页里有大半都在复盘谈判桌上的拉锯与妥协。</div>
+      </div>
+
+      <div class="point-list">
+        <div class="point-item">
+          <div class="point-num">1</div>
+          <div>
+            <div class="point-title">总统签字前先要凑够 60 票</div>
+            <div class="point-body">美国参议院存在冗长辩论阻挠机制，即便执政党占多数，大法案往往也得凑齐 60 票才能推进，每一票都有价码。</div>
+          </div>
+        </div>
+
+        <div class="point-item">
+          <div class="point-num">2</div>
+          <div>
+            <div class="point-title">太顾忌程序体面，反而丢掉舆论场</div>
+            <div class="point-body">奥巴马在书里坦言，自己起初想用跨党派礼貌换合作，结果把公开叙事权让给了不断拆台的对手。</div>
+          </div>
+        </div>
+
+        <div class="point-item">
+          <div class="point-num">3</div>
+          <div>
+            <div class="point-title">一场州级补选差点掀翻医改法案</div>
+            <div class="point-body">2010 年 1 月共和党人斯科特·布朗意外赢得马萨诸塞州参议员补选，民主党瞬间失去第 60 票，医改差点原地夭折。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">02 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：两场硬仗的真实对比 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 3: COMPARE -->
+  <section class="card" data-card="3">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">应许之地 · 关键脉络</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">02 / 2009 救市 vs 2010 医改突围</div>
+      <h2 class="h2-page">上任头两年，两场硬仗<br>怎样磨掉政治蜜月期？</h2>
+
+      <div class="compare-stack">
+        <div class="era-card">
+          <div class="era-head">
+            <div class="era-time">2009 年初 · 金融海啸救市</div>
+            <div class="era-badge">速战透支</div>
+          </div>
+          <div class="era-title">7870 亿美元《复苏法案》紧急落地</div>
+          <div class="era-body">
+            面对大萧条以来最严峻的经济塌方，白宫联手国会火速推出刺激计划并救助汽车业。危机稳住了，可巨额赤字立刻成了反对派攻击靶子。
+          </div>
+        </div>
+
+        <div class="era-card after">
+          <div class="era-head">
+            <div class="era-time">2010—2011 年 · 制度绕行与拍板</div>
+            <div class="era-badge">孤注一掷</div>
+          </div>
+          <div class="era-title">失去第 60 票后改走预算协调程序</div>
+          <div class="era-body">
+            党内温和派劝他缩小医改保住席位，奥巴马决定改走只需过半数的预算协调规则强行通关；一年后在情报未达百分百确信时批准突袭本·拉登。
+          </div>
+        </div>
+
+        <div class="takeaway-banner">
+          书里最清醒的自省：白宫每天摆在桌上的很少有完美选项，往往只是在两个都会挨骂的方案里挑代价较小的一个。
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">03 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：白宫决策三步拆解 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 4: MECHANISM -->
+  <section class="card" data-card="4">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">应许之地 · 决策机制</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">03 / 公共决策运转逻辑</div>
+      <h2 class="h2-page">一项核心议程怎样穿过<br>白宫与国会的层层阻力？</h2>
+
+      <div class="flow-stack">
+        <div class="flow-card">
+          <div class="flow-step">STEP 01 · 窗口与政治资本置换</div>
+          <div class="flow-title">蜜月期民意决定能推多大的法案</div>
+          <div class="flow-desc">大选刚胜出时政敌尚在观望，但救市与高失业率会飞快消耗支持率，拖得越久议员越怕在中期选举丢掉席位。</div>
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-card">
+          <div class="flow-step">STEP 02 · 逐票算账与规则绕行</div>
+          <div class="flow-title">把理想条款拆成可交换的选票筹码</div>
+          <div class="flow-desc">为了拉住本党摇摆议员和仅有的几名温和派对手，白宫不得不删掉公共医保选项，并在丢掉第 60 票后改走程序捷径。</div>
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-card">
+          <div class="flow-step">STEP 03 · 风险不对称下的最终拍板</div>
+          <div class="flow-title">幕僚可以分歧，责任只能落在一人头上</div>
+          <div class="flow-desc">在 2011 年 5 月阿伯塔巴德突袭前，幕僚对情报把握只有五五开甚至更低，总统必须签字并独自承担坠机或误判的政治后果。</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">04 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：Goodreads 真实口碑 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 5: REVIEWS -->
+  <section class="card" data-card="5">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">应许之地 · 海外口碑</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">04 / 2.25 万条书评两面看</div>
+      <h2 class="h2-page">亲自执笔的文学质感获赞，<br>为何也有人嫌长、嫌辩解？</h2>
+
+      <div class="rating-panel">
+        <div class="rating-top">
+          <div class="rating-score">4.31 <span>/ 5.0（29万+评分）</span></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">5 星</div>
+          <div class="bar-track"><div class="bar-fill" style="width: 50%"></div></div>
+          <div class="bar-pct">50%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">4 星</div>
+          <div class="bar-track"><div class="bar-fill" style="width: 35%"></div></div>
+          <div class="bar-pct">35%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">3 星</div>
+          <div class="bar-track"><div class="bar-fill low" style="width: 9%"></div></div>
+          <div class="bar-pct">9%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">1-2 星</div>
+          <div class="bar-track"><div class="bar-fill low" style="width: 3%"></div></div>
+          <div class="bar-pct">3%</div>
+        </div>
+      </div>
+
+      <div class="pros-cons">
+        <div class="review-box pros">
+          <div class="review-head">高赞好评（为什么打 5 星）</div>
+          <ul class="review-list">
+            <li>完全脱离政客找枪手写的流水账，白描各国政要和幕僚冲突极其生动，自我剖析的坦诚度在同类传记里少见。</li>
+            <li>把金融救援、医保立法和反恐决策的全流程摊开给普通人看，堪称一堂极细致的现代政治运作课。</li>
+          </ul>
+        </div>
+
+        <div class="review-box cons">
+          <div class="review-head">犀利差评（为什么打低分）</div>
+          <ul class="review-list">
+            <li>768 页节奏偏慢，中段大段法案条文和经济会议记述显得冗长，且行文对自身决策仍有明显的精算与自辩。</li>
+            <li>左翼读者批评他对两党合作抱有过多幻想，右翼读者则反感他的政策叙事，1 星评分里混有明显的党派投票。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">05 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：30 秒阅读决策 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 6: VERDICT -->
+  <section class="card" data-card="6">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">应许之地 · 阅读决策</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">05 / 值不值得啃原书</div>
+      <h2 class="h2-page">30 秒决定：这本书适合谁读？</h2>
+
+      <div class="verdict-grid">
+        <div class="verdict-card yes">
+          <div class="verdict-title">推荐读原版或台版的人</div>
+          <div class="verdict-body">对现代政治机制、白宫幕僚博弈和公共政策落地过程感兴趣的读者。奥巴马本人的文字驾驭能力很强，读英文原版或有声书尤其抓人。</div>
+        </div>
+
+        <div class="verdict-card skip">
+          <div class="verdict-title">看完这 6 页就够了的人</div>
+          <div class="verdict-body">对七百多页密集的美国国会条款、人事纠葛没有耐心，只想快速了解这位总统第一任期权力边界与关键决策逻辑的读者。</div>
+        </div>
+      </div>
+
+      <div class="quote-card">
+        <div class="quote-en">“The way in which, when it works, a campaign—and by extension a democracy—proved to be a chorus rather than a solo act.”</div>
+        <div class="quote-zh">每当一场竞选乃至一个民主制度真正运转起来时，它都更像一场合唱，而不是独奏。</div>
+      </div>
+
+      <div class="cta-bar">面对 60 票制度摩擦，你会选择妥协保过关还是坚持原本主张？评论区聊聊</div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">06 <span>/ 06</span></div>
+      <div class="swipe-hint">收藏备用 · 持续更新海外榜首拆书</div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const cardNum = params.get('card');
+  if (cardNum) {
+    document.body.classList.add('single-mode');
+    const target = document.querySelector(`.card[data-card="${cardNum}"]`);
+    if (target) target.classList.add('active');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小红书最终版卡片 · 纪念医院的五天</title>
+<style>
+  :root {
+    --bg: #F6F3EC;
+    --surface: #FFFFFF;
+    --surface-tint: #EFECE3;
+    --ink: #181818;
+    --ink-soft: #4A4A46;
+    --ink-muted: #7C7971;
+    --line: #DED9CC;
+    --accent: #B83A2A;
+    --accent-soft: #F7E8E5;
+    --teal: #1D5A61;
+    --teal-soft: #E5F0F1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #232321; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .gallery { display: flex; flex-wrap: wrap; gap: 32px; padding: 40px; justify-content: center; }
+  body.single-mode { background: var(--bg); overflow: hidden; }
+  body.single-mode .gallery { padding: 0; gap: 0; display: block; }
+
+  .card {
+    width: 1080px; height: 1440px; background: var(--bg); position: relative;
+    display: flex; flex-direction: column; padding: 68px 76px 60px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    background-image: radial-gradient(rgba(24,24,24,0.055) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  body.single-mode .card { display: none; box-shadow: none; }
+  body.single-mode .card.active { display: flex; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 2px solid var(--ink); margin-bottom: 44px; flex-shrink: 0; }
+  .brand { font-size: 24px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink); white-space: nowrap; }
+  .series-tag { font-size: 22px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.06em; text-align: right; white-space: nowrap; }
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .bottom-bar { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1.5px solid var(--line); margin-top: 32px; flex-shrink: 0; }
+  .page-num { font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: 0.08em; white-space: nowrap; }
+  .page-num span { color: var(--ink-muted); font-weight: 500; }
+  .swipe-hint { font-size: 22px; color: var(--ink-muted); font-weight: 500; text-align: right; white-space: nowrap; }
+
+  .eyebrow { display: inline-flex; align-items: center; align-self: flex-start; padding: 10px 22px; border-radius: 999px; font-size: 24px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 28px; white-space: nowrap; }
+  .eyebrow.red { background: var(--accent-soft); color: var(--accent); }
+  .eyebrow.teal { background: var(--teal-soft); color: var(--teal); }
+  .eyebrow.dark { background: var(--ink); color: #F6F3EC; }
+
+  .h1-cover { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 56px; font-weight: 800; line-height: 1.28; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 40px; }
+  .h1-cover .hl { color: var(--accent); }
+  .h2-page { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 48px; font-weight: 800; line-height: 1.28; color: var(--ink); margin-bottom: 34px; }
+
+  .book-card { background: var(--surface); border: 2px solid var(--ink); border-radius: 20px; padding: 34px 40px; margin-bottom: 34px; box-shadow: 10px 10px 0 var(--ink); }
+  .book-en { font-size: 22px; font-weight: 700; color: var(--teal); letter-spacing: 0.02em; margin-bottom: 10px; }
+  .book-zh { font-size: 40px; font-weight: 800; color: var(--ink); margin-bottom: 14px; }
+  .book-meta { font-size: 24px; color: var(--ink-soft); line-height: 1.5; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+  .stat-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 26px 24px; }
+  .stat-val { font-size: 46px; font-weight: 800; color: var(--accent); line-height: 1.1; margin-bottom: 8px; white-space: nowrap; }
+  .stat-val.teal { color: var(--teal); }
+  .stat-val.dark { color: var(--ink); }
+  .stat-label { font-size: 22px; color: var(--ink-soft); font-weight: 500; white-space: nowrap; }
+  .cover-footer-box { margin-top: auto; background: var(--ink); color: #F6F3EC; border-radius: 16px; padding: 28px 34px; font-size: 25px; line-height: 1.55; font-weight: 500; }
+  .cover-footer-box strong { color: #F2B5A7; }
+
+  .hero-metric { display: flex; align-items: center; gap: 30px; background: var(--accent); color: #FFFFFF; border-radius: 20px; padding: 32px 38px; margin-bottom: 32px; }
+  .hero-metric-num { font-size: 58px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .hero-metric-desc { font-size: 25px; line-height: 1.48; opacity: 0.96; }
+
+  .point-list { display: flex; flex-direction: column; gap: 22px; flex: 1; }
+  .point-item { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 32px; display: flex; gap: 22px; align-items: flex-start; }
+  .point-num { width: 48px; height: 48px; border-radius: 12px; background: var(--ink); color: #FFF; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .point-title { font-size: 30px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  .point-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+
+  .compare-stack { display: flex; flex-direction: column; gap: 24px; flex: 1; }
+  .era-card { background: var(--surface); border-radius: 20px; padding: 32px 36px; border: 1.5px solid var(--line); border-left: 10px solid var(--teal); }
+  .era-card.after { border-left-color: var(--accent); }
+  .era-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; gap: 16px; }
+  .era-time { font-size: 24px; font-weight: 800; color: var(--teal); letter-spacing: 0.04em; white-space: nowrap; }
+  .era-card.after .era-time { color: var(--accent); }
+  .era-badge { font-size: 21px; font-weight: 700; padding: 6px 16px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); text-align: right; white-space: nowrap; }
+  .era-card.after .era-badge { background: var(--accent-soft); color: var(--accent); }
+  .era-title { font-size: 32px; font-weight: 800; margin-bottom: 12px; color: var(--ink); }
+  .era-body { font-size: 25px; line-height: 1.6; color: var(--ink-soft); }
+  .takeaway-banner { margin-top: auto; background: var(--surface-tint); border: 1.5px solid var(--ink); border-radius: 16px; padding: 26px 32px; font-size: 26px; line-height: 1.56; font-weight: 700; color: var(--ink); }
+
+  .flow-stack { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .flow-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .flow-step { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 8px; }
+  .flow-title { font-size: 31px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+  .flow-desc { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .flow-arrow { text-align: center; font-size: 28px; font-weight: 800; color: var(--ink-muted); line-height: 1; }
+
+  .rating-panel { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 34px; margin-bottom: 24px; }
+  .rating-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+  .rating-score { font-size: 40px; font-weight: 800; color: var(--ink); }
+  .rating-score span { font-size: 24px; color: var(--ink-muted); font-weight: 500; margin-left: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; font-size: 22px; color: var(--ink-soft); }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-label { width: 84px; font-weight: 700; white-space: nowrap; }
+  .bar-track { flex: 1; height: 18px; background: var(--surface-tint); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--teal); }
+  .bar-fill.low { background: var(--accent); }
+  .bar-pct { width: 72px; text-align: right; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+  .pros-cons { display: flex; flex-direction: column; gap: 20px; flex: 1; }
+  .review-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 32px; }
+  .review-box.pros { border-top: 8px solid var(--teal); }
+  .review-box.cons { border-top: 8px solid var(--accent); }
+  .review-head { font-size: 29px; font-weight: 800; margin-bottom: 12px; }
+  .review-box.pros .review-head { color: var(--teal); }
+  .review-box.cons .review-head { color: var(--accent); }
+  .review-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .review-list li { font-size: 24px; line-height: 1.55; color: var(--ink-soft); padding-left: 24px; position: relative; }
+  .review-list li::before { content: "•"; position: absolute; left: 4px; font-weight: 800; color: var(--ink); }
+
+  .verdict-grid { display: flex; flex-direction: column; gap: 22px; margin-bottom: 24px; }
+  .verdict-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .verdict-card.yes { border-left: 10px solid var(--teal); }
+  .verdict-card.skip { border-left: 10px solid var(--ink-muted); }
+  .verdict-title { font-size: 30px; font-weight: 800; margin-bottom: 10px; color: var(--ink); }
+  .verdict-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .quote-card { background: var(--ink); color: #F6F3EC; border-radius: 20px; padding: 32px 38px; margin-bottom: 22px; }
+  .quote-en { font-family: Georgia, "Times New Roman", serif; font-size: 23px; font-style: italic; line-height: 1.42; margin-bottom: 14px; color: #F2B5A7; }
+  .quote-zh { font-size: 25px; line-height: 1.5; color: #F6F3EC; font-weight: 600; }
+  .cta-bar { margin-top: auto; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 16px; padding: 24px 32px; text-align: center; font-size: 25px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="gallery">
+
+  <!-- CARD 1 -->
+  <section class="card" data-card="1">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">GOODREADS 2013 非虚构决赛</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">2013 最佳非虚构决赛 · 4133 票</div>
+      <h1 class="h1-cover">断电困在 40℃ 洪水孤岛五天，<br>救命医生为什么<span class="hl">成了刑事被告</span>？</h1>
+
+      <div class="book-card">
+        <div class="book-en">Five Days at Memorial: Life and Death in a Storm-Ravaged Hospital</div>
+        <div class="book-zh">《纪念医院的五天》</div>
+        <div class="book-meta">作者：Sheri Fink（谢里·芬克） · 2013 年出版</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-val">3.93</div>
+          <div class="stat-label">Goodreads 均分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val teal">4.3万+</div>
+          <div class="stat-label">海外读者评分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val dark">5100+</div>
+          <div class="stat-label">真实书评提炼</div>
+        </div>
+      </div>
+
+      <div class="cover-footer-box">
+        <strong>理性拆书导览：</strong>卡特里娜飓风孤岛 × 灾难分诊伦理 × 大陪审团反转
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">01 <span>/ 06</span></div>
+      <div class="swipe-hint">左滑看核心干货 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 2 -->
+  <section class="card" data-card="2">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">纪念医院的五天 · 反常识起点</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">01 / 洪水退去后的数字</div>
+      <h2 class="h2-page">救援直升机终于离开后，<br>大楼里留下了 45 具遗体</h2>
+
+      <div class="hero-metric">
+        <div class="hero-metric-num">45具</div>
+        <div class="hero-metric-desc">2005 年卡特里娜飓风退水后，新奥尔良纪念医院清点出 45 具遗体，尸检显示约 20 名死者体内检出高浓度镇痛镇静药。</div>
+      </div>
+
+      <div class="point-list">
+        <div class="point-item">
+          <div class="point-num">1</div>
+          <div>
+            <div class="point-title">备用发电机埋在最低的地下室</div>
+            <div class="point-body">防洪堤决口后，洪水迅速灌进地下室与一楼，备用电源彻底报废。大楼温度飙上 40℃，呼吸机停转、厕所堵塞。</div>
+          </div>
+        </div>
+
+        <div class="point-item">
+          <div class="point-num">2</div>
+          <div>
+            <div class="point-title">同一栋楼里的两个“孤岛”</div>
+            <div class="point-body">七楼租给独立的长期重症照护公司 LifeCare，躺着大量无法挪动的插管老人。灾前两套系统几乎没有联合撤离预案。</div>
+          </div>
+        </div>
+
+        <div class="point-item">
+          <div class="point-num">3</div>
+          <div>
+            <div class="point-title">第五天撤离前的注射决定</div>
+            <div class="point-body">听说救援即将清场且重症者难以抬下楼，外科医生安娜·波与两名护士给多位未走掉的病人注射了大剂量吗啡与咪达唑仑。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">02 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：检方与医护的尖锐对峙 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 3 -->
+  <section class="card" data-card="3">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">纪念医院的五天 · 伦理交锋</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">02 / 同一组注射动作的两套解释</div>
+      <h2 class="h2-page">是绝境里的姑息照护，<br>还是越过了底线的安乐死？</h2>
+
+      <div class="compare-stack">
+        <div class="era-card">
+          <div class="era-head">
+            <div class="era-time">调查检方 · 法医毒理视角</div>
+            <div class="era-badge">质疑越界</div>
+          </div>
+          <div class="era-title">部分死者原本并未濒死，且未征求同意</div>
+          <div class="era-body">
+            州调查员指出，其中几位死者灾前虽需长期照护但病情稳定，甚至有目击护士反对用药。2006 年警方以二级谋杀罪逮捕安娜·波及两名护士。
+          </div>
+        </div>
+
+        <div class="era-card after">
+          <div class="era-head">
+            <div class="era-time">医护与陪审团 · 灾难现场视角</div>
+            <div class="era-badge">免予起诉</div>
+          </div>
+          <div class="era-title">孤立无援下的“减轻痛苦”获民意力挺</div>
+          <div class="era-body">
+            支持者认为医护苦守五天救出绝大多数人，混药是为了平息最后时刻的极度煎熬。2007 年大陪审团拒绝起诉，州议会随后立新法保护灾时医护免责。
+          </div>
+        </div>
+
+        <div class="takeaway-banner">
+          书里最刺痛的追问：危机发生时一线医生被推上审判台，而长期克扣防洪基建与撤离预算的医院母公司和公共机构却悄悄脱了身。
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">03 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：灾难怎样一步步逼疯系统 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 4 -->
+  <section class="card" data-card="4">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">纪念医院的五天 · 机制拆解</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">03 / 灾难不是突然变坏的</div>
+      <h2 class="h2-page">系统失灵三步曲：<br>日常漏洞如何在第五天引爆？</h2>
+
+      <div class="flow-stack">
+        <div class="flow-card">
+          <div class="flow-step">STEP 01 · 灾前算账</div>
+          <div class="flow-title">把救命基建塞进低风险盲区</div>
+          <div class="flow-desc">母公司 Tenet 早就收到过洪涝预警报告，但迁改地下室发电机和重做应急预案太花钱，一直拖延没改。</div>
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-card">
+          <div class="flow-step">STEP 02 · 顺序倒置</div>
+          <div class="flow-title">正常分诊逻辑在断电后翻车</div>
+          <div class="flow-desc">急诊先救最危重病人；到了黑暗酷热的撤离现场，医护反而把最容易抬走、最有希望活的人排在前面，重症者被留在最后。</div>
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-card">
+          <div class="flow-step">STEP 03 · 孤岛决策</div>
+          <div class="flow-title">信息断联放大最坏预期</div>
+          <div class="flow-desc">外界谣言、枪声传闻与反复落空的救援承诺让留守者彻底失去时间感，错误相信“再不走就再也没人来救了”。</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">04 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：Goodreads 正反书评 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 5 -->
+  <section class="card" data-card="5">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">纪念医院的五天 · 海外口碑</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">04 / 5100 多条书评两面看</div>
+      <h2 class="h2-page">Goodreads 读者在夸什么、骂什么？</h2>
+
+      <div class="rating-panel">
+        <div class="rating-top">
+          <div class="rating-score">3.93 <span>/ 5.0（4.3万+评分）</span></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">5 星</div>
+          <div class="bar-track"><div class="bar-fill" style="width: 30%"></div></div>
+          <div class="bar-pct">30%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">4 星</div>
+          <div class="bar-track"><div class="bar-fill" style="width: 40%"></div></div>
+          <div class="bar-pct">40%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">3 星</div>
+          <div class="bar-track"><div class="bar-fill low" style="width: 22%"></div></div>
+          <div class="bar-pct">22%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">1-2 星</div>
+          <div class="bar-track"><div class="bar-fill low" style="width: 6%"></div></div>
+          <div class="bar-pct">6%</div>
+        </div>
+      </div>
+
+      <div class="pros-cons">
+        <div class="review-box pros">
+          <div class="review-head">高赞好评（为什么打四五星）</div>
+          <ul class="review-list">
+            <li>作者本身是医生兼调查记者，既懂临床用药细节又能追踪公司财务与司法档案，拿下普利策与国家书评人奖实至名归。</li>
+            <li>写透了灾难伦理的灰区，看完让人反复思考系统责任不该全由一线员工扛。</li>
+          </ul>
+        </div>
+
+        <div class="review-box cons">
+          <div class="review-head">犀利差评（为什么扣分）</div>
+          <ul class="review-list">
+            <li>人物众多且前半本医院并购与楼层结构铺垫冗长，读起来沉重压抑、容易走神。</li>
+            <li>一部分一线医护认为作者坐在空调房里用事后眼光审视绝境选择，对当年留守人员不够公允。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">05 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：30 秒阅读决策 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 6 -->
+  <section class="card" data-card="6">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">纪念医院的五天 · 阅读决策</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">05 / 值不值得啃原书</div>
+      <h2 class="h2-page">30 秒决定：这本书适合谁读？</h2>
+
+      <div class="verdict-grid">
+        <div class="verdict-card yes">
+          <div class="verdict-title">推荐读原版的人</div>
+          <div class="verdict-body">对深度非虚构调查报道、灾害应急管理或公共机构问责制感兴趣的读者。Apple TV+ 同名剧集就是据此改编，但原书后半段的司法与伦理辩论比剧集更锋利。</div>
+        </div>
+
+        <div class="verdict-card skip">
+          <div class="verdict-title">看完这 6 页就够了的人</div>
+          <div class="verdict-body">近期情绪偏敏感、或只想了解事件脉络不想被数百页沉重病床细节拉垮心情的读者，这 6 页已经拎清核心账本。</div>
+        </div>
+      </div>
+
+      <div class="quote-card">
+        <div class="quote-en">“In the end, with systems crashing and failing, what mattered most and had the greatest immediate effects were the actions and decisions made in the midst of a crisis by individuals.”</div>
+        <div class="quote-zh">最终，当一切系统崩溃失灵，真正起决定性作用并立刻产生后果的，是危机时刻个体做出的行动与抉择。</div>
+      </div>
+
+      <div class="cta-bar">极端危机下资源不够救所有人，顺序该怎么排？评论区说说看法</div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">06 <span>/ 06</span></div>
+      <div class="swipe-hint">收藏备用 · 持续更新海外榜首拆书</div>
+    </div>
+  </section>
+
+</div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const cardNum = params.get('card');
+  if (cardNum) {
+    document.body.classList.add('single-mode');
+    const target = document.querySelector(`.card[data-card="${cardNum}"]`);
+    if (target) target.classList.add('active');
+  }
+</script>
+</body>
+</html>

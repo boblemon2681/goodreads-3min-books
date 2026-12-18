@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>千帆商品主图与详情页</title>
+<style>
+  :root {
+    --bg: #F6F3EC; --surface: #FFFFFF; --ink: #181818;
+    --ink-soft: #4A4A46; --ink-muted: #7C7971; --line: #DED9CC;
+    --accent: #B83A2A; --accent-soft: #F7E8E5;
+    --teal: #1D5A61; --teal-soft: #E5F0F1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #222; font-family: "PingFang SC", "Hiragino Sans GB", sans-serif; color: var(--ink); }
+  body.single { background: var(--bg); overflow: hidden; }
+  .frame { display: flex; flex-direction: column; position: relative; overflow: hidden; background: var(--bg); background-image: radial-gradient(rgba(24,24,24,0.055) 1px, transparent 1px); background-size: 22px 22px; }
+  body.single .frame { display: none; }
+  body.single .frame.active { display: flex; }
+
+  .sq { width: 800px; height: 800px; padding: 48px 52px 44px; }
+  .detail { width: 750px; height: 2000px; padding: 54px 48px; }
+
+  .top-line { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 2px solid var(--ink); margin-bottom: 28px; font-size: 18px; font-weight: 700; letter-spacing: 0.08em; }
+  .top-line .r { color: var(--teal); }
+
+  /* Main 1: Cover */
+  .badge { display: inline-block; align-self: flex-start; background: var(--accent); color: #FFF; padding: 7px 18px; border-radius: 999px; font-size: 19px; font-weight: 700; margin-bottom: 20px; }
+  .m1-h1 { font-family: "Songti SC", "STSong", serif; font-size: 56px; font-weight: 800; line-height: 1.2; margin-bottom: 22px; }
+  .m1-h1 .hl { color: var(--accent); }
+  .m1-sub { font-size: 22px; color: var(--ink-soft); line-height: 1.55; margin-bottom: 28px; }
+  .m1-card { background: #FFF; border: 2px solid var(--ink); border-radius: 16px; padding: 24px 28px; box-shadow: 8px 8px 0 var(--ink); margin-bottom: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: center; }
+  .m1-num { font-size: 36px; font-weight: 800; color: var(--accent); line-height: 1.1; margin-bottom: 6px; }
+  .m1-num.t { color: var(--teal); }
+  .m1-num.d { color: var(--ink); }
+  .m1-lbl { font-size: 17px; color: var(--ink-soft); font-weight: 600; }
+  .m1-foot { margin-top: auto; background: var(--ink); color: #F6F3EC; border-radius: 12px; padding: 18px 24px; font-size: 20px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .m1-foot span { color: #F2B5A7; }
+
+  /* Main 2: Booklist Highlights */
+  .m2-h2 { font-family: "Songti SC", "STSong", serif; font-size: 42px; font-weight: 800; margin-bottom: 22px; }
+  .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; }
+  .cat-box { background: #FFF; border: 1.5px solid var(--line); border-radius: 14px; padding: 20px 22px; border-top: 6px solid var(--teal); }
+  .cat-box.red { border-top-color: var(--accent); }
+  .cat-title { font-size: 22px; font-weight: 800; margin-bottom: 10px; color: var(--ink); }
+  .cat-books { font-size: 18px; line-height: 1.65; color: var(--ink-soft); }
+  .m2-note { margin-top: 18px; text-align: center; font-size: 19px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 12px; border-radius: 10px; }
+
+  /* Main 3: Inside Preview */
+  .step-list { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .step-card { background: #FFF; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 20px; display: flex; gap: 16px; align-items: center; }
+  .step-idx { width: 40px; height: 40px; border-radius: 10px; background: var(--ink); color: #FFF; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-t { font-size: 21px; font-weight: 800; margin-bottom: 3px; }
+  .step-d { font-size: 16.5px; color: var(--ink-soft); line-height: 1.45; }
+  .m3-bar { margin-top: 14px; background: var(--teal); color: #FFF; border-radius: 12px; padding: 14px 20px; font-size: 18px; font-weight: 700; text-align: center; }
+
+  /* Detail Long Image */
+  .d-sec { background: #FFF; border: 1.5px solid var(--line); border-radius: 18px; padding: 30px 32px; margin-bottom: 28px; }
+  .d-kicker { font-size: 18px; font-weight: 800; color: var(--accent); letter-spacing: 0.08em; margin-bottom: 8px; }
+  .d-h2 { font-family: "Songti SC", "STSong", serif; font-size: 36px; font-weight: 800; margin-bottom: 18px; }
+  .d-p { font-size: 22px; line-height: 1.68; color: var(--ink-soft); margin-bottom: 12px; }
+  .d-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .d-list li { font-size: 21px; line-height: 1.6; color: var(--ink-soft); padding-left: 24px; position: relative; }
+  .d-list li::before { content: "✓"; position: absolute; left: 0; color: var(--teal); font-weight: 800; }
+  .d-warn { background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 10px; padding: 20px 24px; font-size: 19px; line-height: 1.6; color: var(--ink); }
+</style>
+</head>
+<body>
+
+  <!-- 1: Main Cover 800x800 -->
+  <div class="frame sq" data-id="1">
+    <div class="top-line"><span>三分钟海外拆书</span><span class="r">原创精读手册</span></div>
+    <div class="badge">Goodreads 历年榜首全库 · PDF 电子版</div>
+    <h1 class="m1-h1">海外年度榜首<br><span class="hl">109 本</span> 理性精读合集</h1>
+    <div class="m1-sub">拒绝鸡汤与流水账 · 16.8 万字原创深度拆书<br>目录支持点击直达 · 手机 / iPad / 电脑通用</div>
+    <div class="m1-card">
+      <div><div class="m1-num">109本</div><div class="m1-lbl">Goodreads高分榜</div></div>
+      <div><div class="m1-num t">16.8万</div><div class="m1-lbl">原创深度汉字</div></div>
+      <div><div class="m1-num d">拍下秒发</div><div class="m1-lbl">自动发货直读</div></div>
+    </div>
+    <div class="m1-foot"><div>每本 3 分钟拿走核心骨架 + 海外正反书评</div><span>原创笔记</span></div>
+  </div>
+
+  <!-- 2: Booklist Highlights 800x800 -->
+  <div class="frame sq" data-id="2">
+    <div class="top-line"><span>三分钟海外拆书</span><span class="r">109 本涵盖 4 大高能板块</span></div>
+    <h2 class="m2-h2">一口气覆盖海外最值得读的非虚构</h2>
+    <div class="cat-grid">
+      <div class="cat-box red">
+        <div class="cat-title">女性议题与清醒成长</div>
+        <div class="cat-books">《看不见的女性》《镭女孩》《永生的海拉》《生而为女》《你当像鸟飞往你的山》《很高兴我妈妈死了》《她们无法被噤声》《居里夫人的元素》等</div>
+      </div>
+      <div class="cat-box">
+        <div class="cat-title">商业博弈与科技前瞻</div>
+        <div class="cat-books">《坏血》《疼痛帝国》《鞋狗》《智人之上》《埃隆·马斯克传》《史蒂夫·乔布斯传》《算法之美》《数学毁灭武器》《平台腐化》等</div>
+      </div>
+      <div class="cat-box">
+        <div class="cat-title">社会心理学与个人效率</div>
+        <div class="cat-books">《焦虑的一代》《被偷走的注意力》《数字极简主义》《重新思考》《超级沟通者》《安静》《心灵地图》《现代罗曼史》《事实》等</div>
+      </div>
+      <div class="cat-box red">
+        <div class="cat-title">历史纪实与硬核科普</div>
+        <div class="cat-books">《万物皆结核》《花月杀手》《切尔诺贝利的午夜》《基因传》《人体简史》《五感之外的世界》《恐龙的兴衰》《动物的智慧》等</div>
+      </div>
+    </div>
+    <div class="m2-note">以上仅展示部分书目，PDF 内含完整 109 本点击跳转目录</div>
+  </div>
+
+  <!-- 3: Structure Preview 800x800 -->
+  <div class="frame sq" data-id="3">
+    <div class="top-line"><span>三分钟海外拆书</span><span class="r">每本书都按 4 层理性拆透</span></div>
+    <h2 class="m2-h2">为什么比普通听书和书单更值？</h2>
+    <div class="step-list">
+      <div class="step-card"><div class="step-idx">1</div><div><div class="step-t">反常识起点与真实数据</div><div class="step-d">直接上 Goodreads 真实评分与全书最硬核的核心矛盾，不废话、不灌鸡汤。</div></div></div>
+      <div class="step-card"><div class="step-idx">2</div><div><div class="step-t">关键案例与底层账本</div><div class="step-d">还原历史档案、商业博弈、科学实验与现实机制，看清事情真正的因果链。</div></div></div>
+      <div class="step-card"><div class="step-idx">3</div><div><div class="step-t">海外高赞好评 × 犀利差评</div><div class="step-d">不只吹捧，专门扒出评论区与《自然》等专业媒体的反驳声音，帮你防被带节奏。</div></div></div>
+      <div class="step-card"><div class="step-idx">4</div><div><div class="step-t">30 秒阅读决策建议</div><div class="step-d">明确告诉你哪类人值得买原书啃完、哪类人看完这篇就已经拿走八成干货。</div></div></div>
+    </div>
+    <div class="m3-bar">排版清爽 · 高清 A4 PDF · 支持微信读书 / GoodNotes / 手机直接打开</div>
+  </div>
+
+  <!-- 4: Long Detail Page 750x2000 -->
+  <div class="frame detail" data-id="4">
+    <div class="top-line"><span>三分钟海外拆书 · 商品详情</span><span class="r">原创电子资料</span></div>
+
+    <div class="d-sec">
+      <div class="d-kicker">01 / 你买到手的是什么？</div>
+      <div class="d-h2">一本 16.8 万字的海外榜首精读全库</div>
+      <p class="d-p">这是一份由「三分钟海外拆书」独立整理撰写的 <strong>109 本 Goodreads 历年榜首与决赛前列非虚构精读 PDF 手册</strong>。</p>
+      <ul class="d-list">
+        <li><strong>收录完整</strong>：共 109 本（含 98 篇 1500 字级深度精读长文 + 11 篇三分钟精华版），累计超 16.8 万汉字。</li>
+        <li><strong>目录点击直达</strong>：内置完整 001–109 编号超链接目录，手机、iPad、电脑点击书名直接跳转正文。</li>
+        <li><strong>去 AI 味理性行文</strong>：拒绝模板化鸡汤，每篇均还原真实数据、核心案例与海外正反书评。</li>
+      </ul>
+    </div>
+
+    <div class="d-sec">
+      <div class="d-kicker">02 / 特别适合这 3 类人</div>
+      <div class="d-h2">花一顿奶茶钱，<br>省下上百小时选书试错</div>
+      <ul class="d-list">
+        <li><strong>想读海外高分非虚构，但没时间啃英文原版</strong>：每天通勤 3 分钟读完一本的核心框架，挑出真正想深读的再买纸质书。</li>
+        <li><strong>需要跨学科案例与素材的创作者 / 职场人</strong>：覆盖商业、科技、女性议题、历史、医学、心理学，随手可查真实数据与参考来源。</li>
+        <li><strong>厌倦软广书单、想看真实口碑的人</strong>：每本书都配齐好评与差评两面视角，不盲目跟风。</li>
+      </ul>
+    </div>
+
+    <div class="d-sec">
+      <div class="d-kicker">03 / 发货方式与阅读设备</div>
+      <div class="d-h2">拍下自动发货，支持全设备阅读</div>
+      <ul class="d-list">
+        <li><strong>发货形式</strong>：虚拟电子资料，拍下后系统自动发送网盘下载链接（24 小时秒发，无需等待）。</li>
+        <li><strong>文件格式</strong>：高清排版 PDF（约 8.5MB），可直接导入微信读书、苹果图书、GoodNotes、WPS 或手机自带阅读器。</li>
+      </ul>
+    </div>
+
+    <div class="d-warn">
+      <strong>版权与售后声明：</strong><br>
+      1. 本商品为「三分钟海外拆书」独立撰写的<strong>原创中文精读笔记与书评梳理</strong>，不含任何原版图书扫描件或盗版电子书。<br>
+      2. 电子资料具有可复制性，发货后非文件损坏不支持无理由退换；如遇链接失效或下载问题，随时私信客服免费补发。
+    </div>
+  </div>
+
+<script>
+  const id = new URLSearchParams(window.location.search).get('id');
+  if (id) {
+    document.body.classList.add('single');
+    const el = document.querySelector(`.frame[data-id="${id}"]`);
+    if (el) el.classList.add('active');
+  }
+</script>
+</body>
+</html>

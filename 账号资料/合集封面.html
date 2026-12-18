@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>公众号合集封面</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { margin: 0; padding: 0; overflow: hidden; background: #181818; }
+  .cover {
+    width: 750px;
+    height: 1000px;
+    background: #181818;
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    font-family: "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  /* Left book spine stripe */
+  .spine {
+    width: 44px;
+    height: 100%;
+    background: #B83A2A;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .spine::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: rgba(0, 0, 0, 0.25);
+  }
+  .body {
+    flex: 1;
+    background: #F6F3EC;
+    background-image: radial-gradient(rgba(24,24,24,0.06) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+    padding: 64px 56px 56px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .top-tag {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 22px;
+    border-bottom: 2.5px solid #181818;
+    margin-bottom: 54px;
+  }
+  .series {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #1D5A61;
+  }
+  .vol {
+    font-size: 20px;
+    font-weight: 700;
+    color: #7C7971;
+    letter-spacing: 0.08em;
+  }
+  .title-block {
+    margin-bottom: 42px;
+  }
+  .kicker {
+    display: inline-block;
+    background: #B83A2A;
+    color: #FFFFFF;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 8px 20px;
+    border-radius: 6px;
+    margin-bottom: 28px;
+  }
+  .main-title {
+    font-family: "Songti SC", "STSong", "PingFang SC", serif;
+    font-size: 82px;
+    font-weight: 800;
+    line-height: 1.18;
+    color: #181818;
+    letter-spacing: 0.02em;
+  }
+  .main-title .accent {
+    color: #B83A2A;
+  }
+  .subtitle {
+    margin-top: 28px;
+    font-size: 28px;
+    line-height: 1.55;
+    color: #4A4A46;
+    font-weight: 500;
+  }
+  .divider {
+    width: 88px;
+    height: 6px;
+    background: #181818;
+    margin: 44px 0;
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .pill {
+    padding: 10px 22px;
+    border: 1.8px solid #181818;
+    border-radius: 999px;
+    font-size: 23px;
+    font-weight: 700;
+    color: #181818;
+    background: #FFFFFF;
+  }
+  .footer {
+    margin-top: auto;
+    padding-top: 28px;
+    border-top: 1.5px solid #D8D2C5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .author {
+    font-size: 26px;
+    font-weight: 800;
+    color: #181818;
+    letter-spacing: 0.06em;
+  }
+  .badge {
+    font-size: 21px;
+    font-weight: 700;
+    color: #1D5A61;
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+  <div class="cover">
+    <div class="spine"></div>
+    <div class="body">
+      <div class="top-tag">
+        <div class="series">GOODREADS CHOICE</div>
+        <div class="vol">精读合集</div>
+      </div>
+
+      <div class="title-block">
+        <div class="kicker">海外年度榜首</div>
+        <div class="main-title"><span class="accent">三分钟</span><br>读一本书</div>
+        <div class="subtitle">历年高分非虚构 · 社科 · 历史<br>核心框架 × 真实数据 × 正反书评</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="pills">
+        <div class="pill">拒绝鸡汤</div>
+        <div class="pill">理性拆书</div>
+        <div class="pill">持续连载</div>
+      </div>
+
+      <div class="footer">
+        <div class="author">三分钟海外拆书</div>
+        <div class="badge">NONFICTION #1</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

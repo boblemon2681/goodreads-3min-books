@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小红书最终版卡片 · 成为</title>
+<style>
+  :root {
+    --bg: #F6F3EC;
+    --surface: #FFFFFF;
+    --surface-tint: #EFECE3;
+    --ink: #181818;
+    --ink-soft: #4A4A46;
+    --ink-muted: #7C7971;
+    --line: #DED9CC;
+    --accent: #B83A2A;
+    --accent-soft: #F7E8E5;
+    --teal: #1D5A61;
+    --teal-soft: #E5F0F1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #232321; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .gallery { display: flex; flex-wrap: wrap; gap: 32px; padding: 40px; justify-content: center; }
+  body.single-mode { background: var(--bg); overflow: hidden; }
+  body.single-mode .gallery { padding: 0; gap: 0; display: block; }
+
+  .card {
+    width: 1080px; height: 1440px; background: var(--bg); position: relative;
+    display: flex; flex-direction: column; padding: 68px 76px 60px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    background-image: radial-gradient(rgba(24,24,24,0.055) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  body.single-mode .card { display: none; box-shadow: none; }
+  body.single-mode .card.active { display: flex; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 2px solid var(--ink); margin-bottom: 44px; flex-shrink: 0; gap: 16px; }
+  .brand { font-size: 24px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink); white-space: nowrap; }
+  .series-tag { font-size: 22px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.06em; text-align: right; white-space: nowrap; }
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .bottom-bar { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1.5px solid var(--line); margin-top: 32px; flex-shrink: 0; gap: 16px; }
+  .page-num { font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: 0.08em; white-space: nowrap; }
+  .page-num span { color: var(--ink-muted); font-weight: 500; }
+  .swipe-hint { font-size: 22px; color: var(--ink-muted); font-weight: 500; text-align: right; white-space: nowrap; }
+
+  .eyebrow { display: inline-flex; align-items: center; align-self: flex-start; padding: 10px 22px; border-radius: 999px; font-size: 24px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 28px; white-space: nowrap; }
+  .eyebrow.red { background: var(--accent-soft); color: var(--accent); }
+  .eyebrow.teal { background: var(--teal-soft); color: var(--teal); }
+  .eyebrow.dark { background: var(--ink); color: #F6F3EC; }
+
+  .h1-cover { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 62px; font-weight: 800; line-height: 1.28; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 40px; }
+  .h1-cover .hl { color: var(--accent); }
+  .h2-page { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 48px; font-weight: 800; line-height: 1.28; color: var(--ink); margin-bottom: 34px; }
+
+  .book-card { background: var(--surface); border: 2px solid var(--ink); border-radius: 20px; padding: 34px 40px; margin-bottom: 34px; box-shadow: 10px 10px 0 var(--ink); }
+  .book-en { font-size: 24px; font-weight: 700; color: var(--teal); letter-spacing: 0.02em; margin-bottom: 10px; line-height: 1.35; }
+  .book-zh { font-size: 40px; font-weight: 800; color: var(--ink); margin-bottom: 14px; }
+  .book-meta { font-size: 23px; color: var(--ink-soft); line-height: 1.5; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+  .stat-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 26px 24px; }
+  .stat-val { font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1.1; margin-bottom: 8px; white-space: nowrap; }
+  .stat-val.teal { color: var(--teal); }
+  .stat-val.dark { color: var(--ink); }
+  .stat-label { font-size: 22px; color: var(--ink-soft); font-weight: 500; white-space: nowrap; }
+  .cover-footer-box { margin-top: auto; background: var(--ink); color: #F6F3EC; border-radius: 16px; padding: 28px 34px; font-size: 25px; line-height: 1.55; font-weight: 500; }
+  .cover-footer-box strong { color: #F2B5A7; }
+
+  .hero-metric { display: flex; align-items: center; gap: 30px; background: var(--accent); color: #FFFFFF; border-radius: 20px; padding: 32px 38px; margin-bottom: 32px; }
+  .hero-metric-num { font-size: 56px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .hero-metric-desc { font-size: 25px; line-height: 1.48; opacity: 0.96; }
+
+  .point-list { display: flex; flex-direction: column; gap: 22px; flex: 1; }
+  .point-item { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 32px; display: flex; gap: 22px; align-items: flex-start; }
+  .point-num { width: 48px; height: 48px; border-radius: 12px; background: var(--ink); color: #FFF; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .point-title { font-size: 30px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  .point-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+
+  .compare-stack { display: flex; flex-direction: column; gap: 24px; flex: 1; }
+  .era-card { background: var(--surface); border-radius: 20px; padding: 32px 36px; border: 1.5px solid var(--line); border-left: 10px solid var(--teal); }
+  .era-card.after { border-left-color: var(--accent); }
+  .era-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; gap: 16px; }
+  .era-time { font-size: 24px; font-weight: 800; color: var(--teal); letter-spacing: 0.04em; white-space: nowrap; }
+  .era-card.after .era-time { color: var(--accent); }
+  .era-badge { font-size: 21px; font-weight: 700; padding: 6px 16px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); text-align: right; white-space: nowrap; }
+  .era-card.after .era-badge { background: var(--accent-soft); color: var(--accent); }
+  .era-title { font-size: 32px; font-weight: 800; margin-bottom: 12px; color: var(--ink); }
+  .era-body { font-size: 25px; line-height: 1.6; color: var(--ink-soft); }
+  .takeaway-banner { margin-top: auto; background: var(--surface-tint); border: 1.5px solid var(--ink); border-radius: 16px; padding: 26px 32px; font-size: 26px; line-height: 1.56; font-weight: 700; color: var(--ink); }
+
+  .flow-stack { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .flow-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .flow-step { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 8px; }
+  .flow-title { font-size: 31px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+  .flow-desc { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .flow-arrow { text-align: center; font-size: 28px; font-weight: 800; color: var(--ink-muted); line-height: 1; }
+
+  .rating-panel { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 34px; margin-bottom: 24px; }
+  .rating-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+  .rating-score { font-size: 40px; font-weight: 800; color: var(--ink); }
+  .rating-score span { font-size: 24px; color: var(--ink-muted); font-weight: 500; margin-left: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; font-size: 22px; color: var(--ink-soft); }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-label { width: 84px; font-weight: 700; white-space: nowrap; }
+  .bar-track { flex: 1; height: 18px; background: var(--surface-tint); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--teal); }
+  .bar-fill.low { background: var(--accent); }
+  .bar-pct { width: 72px; text-align: right; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+  .pros-cons { display: flex; flex-direction: column; gap: 20px; flex: 1; }
+  .review-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 32px; }
+  .review-box.pros { border-top: 8px solid var(--teal); }
+  .review-box.cons { border-top: 8px solid var(--accent); }
+  .review-head { font-size: 29px; font-weight: 800; margin-bottom: 12px; }
+  .review-box.pros .review-head { color: var(--teal); }
+  .review-box.cons .review-head { color: var(--accent); }
+  .review-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .review-list li { font-size: 24px; line-height: 1.55; color: var(--ink-soft); padding-left: 24px; position: relative; }
+  .review-list li::before { content: "•"; position: absolute; left: 4px; font-weight: 800; color: var(--ink); }
+
+  .verdict-grid { display: flex; flex-direction: column; gap: 22px; margin-bottom: 24px; }
+  .verdict-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .verdict-card.yes { border-left: 10px solid var(--teal); }
+  .verdict-card.skip { border-left: 10px solid var(--ink-muted); }
+  .verdict-title { font-size: 30px; font-weight: 800; margin-bottom: 10px; color: var(--ink); }
+  .verdict-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .quote-card { background: var(--ink); color: #F6F3EC; border-radius: 20px; padding: 30px 38px; margin-bottom: 22px; }
+  .quote-en { font-family: Georgia, "Times New Roman", serif; font-size: 25px; font-style: italic; line-height: 1.42; margin-bottom: 12px; color: #F2B5A7; }
+  .quote-zh { font-size: 24px; line-height: 1.5; color: #F6F3EC; font-weight: 600; }
+  .cta-bar { margin-top: auto; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 16px; padding: 24px 32px; text-align: center; font-size: 25px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="gallery">
+
+  <!-- CARD 1: COVER -->
+  <section class="card" data-card="1">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">GOODREADS 2018 回忆录亚军</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">2018 最佳回忆录 · 年度第 2 名</div>
+      <h1 class="h1-cover">126 万人评分 4.43 星，<br>它凭什么不只是一本 <span class="hl">白宫通稿</span>？</h1>
+
+      <div class="book-card">
+        <div class="book-en">Becoming</div>
+        <div class="book-zh">《成为》</div>
+        <div class="book-meta">作者：Michelle Obama（米歇尔·奥巴马） · 2018 年出版（简体版《成为》）</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-val">4.43</div>
+          <div class="stat-label">Goodreads 均分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val teal">126万+</div>
+          <div class="stat-label">海外读者评分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val dark">7.5万+</div>
+          <div class="stat-label">长短书评提炼</div>
+        </div>
+      </div>
+
+      <div class="cover-footer-box">
+        <strong>理性拆书导览：</strong>名校优等生退场 × 婚姻与生育代价 × 协作写作争议
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">01 <span>/ 06</span></div>
+      <div class="swipe-hint">左滑看核心反常识 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 2: CORE PARADOX -->
+  <section class="card" data-card="2">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">成为 · 反常识起点</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">01 / 「打卡型优等生」的失灵</div>
+      <h2 class="h2-page">按最稳的模版一路拿满分，<br>为什么进了高薪律所反而慌了？</h2>
+
+      <div class="hero-metric">
+        <div class="hero-metric-num">27 岁</div>
+        <div class="hero-metric-desc">手握普林斯顿与哈佛法学院学位、坐进芝加哥盛德律所 47 楼办公室时，米歇尔突然发现自己一直在按别人画好的格子里打勾。</div>
+      </div>
+
+      <div class="point-list">
+        <div class="point-item">
+          <div class="point-num">1</div>
+          <div>
+            <div class="point-title">高中辅导员的那句看轻</div>
+            <div class="point-body">中学升学顾问看着成绩单直言她「算不上普林斯顿的料」。她咬牙考进去之后才发现，自己长期活在向外部证明「我够格」的惯性里。</div>
+          </div>
+        </div>
+
+        <div class="point-item">
+          <div class="point-num">2</div>
+          <div>
+            <div class="point-title">降薪离开商业律所的转折</div>
+            <div class="point-body">1991 年好友苏珊病逝加上父亲早逝，让她彻底算清时间账。她辞掉盛德律所高薪职位，减薪去芝加哥市政府和公益培训项目干公共事务。</div>
+          </div>
+        </div>
+
+        <div class="point-item">
+          <div class="point-num">3</div>
+          <div>
+            <div class="point-title">坦白流产与试管受孕过程</div>
+            <div class="point-body">面对工作和育儿压力，她写下自己曾遭遇流产、靠人工辅助生殖（IVF）怀上两个女儿以及夫妻做婚姻咨询的经历，打破了完美伴侣假象。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">02 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：两套人生路线的落差 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 3: CONTRAST -->
+  <section class="card" data-card="3">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">成为 · 角色对照</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">02 / 既定轨道 vs 公共位置</div>
+      <h2 class="h2-page">当「不想碰政治的人」<br>被推上全美最受审视的位置</h2>
+
+      <div class="compare-stack">
+        <div class="era-card">
+          <div class="era-head">
+            <div class="era-time">早年轨迹 · 秩序优先型人格</div>
+            <div class="era-badge">安全可控</div>
+          </div>
+          <div class="era-title">讨厌失控与风险的芝加哥姑娘</div>
+          <div class="era-body">
+            米歇尔在芝加哥南城两居室小楼长大，习惯早睡、列清单、把时间排满。她极其反感政治竞选的不确定性，结婚前最怕另一半去选公职。
+          </div>
+        </div>
+
+        <div class="era-card after">
+          <div class="era-head">
+            <div class="era-time">进入白宫 · 必须发明新角色</div>
+            <div class="era-badge">舆论夹缝</div>
+          </div>
+          <div class="era-title">第一夫人既没有薪水也没有成文职责</div>
+          <div class="era-body">
+            竞选时她因一句口误被媒体打成「愤怒的黑人女性」标签。住进白宫后她避开党派硬碰硬，把精力押在校园午餐营养、军属保障与白宫菜园。
+          </div>
+        </div>
+
+        <div class="takeaway-banner">
+          书里写得最清醒的一段：高曝光位置从来不是自我实现的终点，她花八年做的最重要功课，是在聚光灯下保住家庭作息和个人判断不被吞掉。
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">03 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：全书三段式成长结构 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 4: MECHANISM -->
+  <section class="card" data-card="4">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">成为 · 书内结构</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">03 / 三段人生账本</div>
+      <h2 class="h2-page">从「打勾优等生」到「立住自己」，<br>书里写了三次换挡</h2>
+
+      <div class="flow-stack">
+        <div class="flow-card">
+          <div class="flow-step">STEP 01 · Becoming Me</div>
+          <div class="flow-title">脱掉外部清单的「好学生壳」</div>
+          <div class="flow-desc">从芝加哥南城琴房走向普林斯顿与哈佛，再到主动辞掉体面高薪的律所工作，第一次为自己而非别人的期待做减法。</div>
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-card">
+          <div class="flow-step">STEP 02 · Becoming Us</div>
+          <div class="flow-title">在理想主义伴侣身边保住边界</div>
+          <div class="flow-desc">律所带教实习生变成婚姻伴侣后，面对丈夫频繁出差参选，她靠定死家庭晚餐时间、请咨询师和守住独立事业避免被婚姻吞没。</div>
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-card">
+          <div class="flow-step">STEP 03 · Becoming More</div>
+          <div class="flow-title">利用高关注度做可落地的公共项目</div>
+          <div class="flow-desc">接手没有法定权力的第一夫人头衔，不靠空洞口号，专挑学校配餐标准、青少年健康与女童教育等可追踪结果的事务推进。</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">04 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：Goodreads 正反书评 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 5: REVIEWS -->
+  <section class="card" data-card="5">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">成为 · 海外口碑</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">04 / 7.5 万条书评两面看</div>
+      <h2 class="h2-page">Goodreads 读者在夸什么、挑什么刺？</h2>
+
+      <div class="rating-panel">
+        <div class="rating-top">
+          <div class="rating-score">4.43 <span>/ 5.0（126万+评分）</span></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">5 星</div>
+          <div class="bar-track"><div class="bar-fill" style="width: 60%"></div></div>
+          <div class="bar-pct">60%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">4 星</div>
+          <div class="bar-track"><div class="bar-fill" style="width: 28%"></div></div>
+          <div class="bar-pct">28%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">3 星</div>
+          <div class="bar-track"><div class="bar-fill low" style="width: 8%"></div></div>
+          <div class="bar-pct">8%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">1-2 星</div>
+          <div class="bar-track"><div class="bar-fill low" style="width: 2%"></div></div>
+          <div class="bar-pct">2%</div>
+        </div>
+      </div>
+
+      <div class="pros-cons">
+        <div class="review-box pros">
+          <div class="review-head">高赞好评（为什么打 5 星）</div>
+          <ul class="review-list">
+            <li>前半段芝加哥成长、律所辞职和试管经历极有温度，普通上班族与母亲都能对号入座。</li>
+            <li>相比干巴巴的政客施政报告，文字有声有色，没有一味给丈夫的政治生涯唱赞歌。</li>
+          </ul>
+        </div>
+
+        <div class="review-box cons">
+          <div class="review-head">犀利差评（为什么打低分）</div>
+          <ul class="review-list">
+            <li>整体带着政界回忆录常见的公关打磨痕迹，对白宫内部尖锐冲突和政策争议避重就轻。</li>
+            <li>作者在致谢里承认由写作团队协助成稿（连奥巴马后来都打趣自己亲笔写书），文风略显工整。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">05 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：30 秒阅读决策 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 6: VERDICT -->
+  <section class="card" data-card="6">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">成为 · 阅读决策</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">05 / 值不值得啃原书</div>
+      <h2 class="h2-page">30 秒决定：这本书适合谁读？</h2>
+
+      <div class="verdict-grid">
+        <div class="verdict-card yes">
+          <div class="verdict-title">推荐读全书的人</div>
+          <div class="verdict-body">正面临职业转向、家庭与事业拉扯，或想看一本不那么高冷的名人传记的读者。前三分之二职场与家庭叙事非常贴地，读起来很顺。</div>
+        </div>
+
+        <div class="verdict-card skip">
+          <div class="verdict-title">看完这 6 页就够了的人</div>
+          <div class="verdict-body">期待白宫内幕大揭秘、强政治交锋，或者反感公关级精修措辞的读者。这本书的核心成长转折与争议，你现在已经全部拿走。</div>
+        </div>
+      </div>
+
+      <div class="quote-card">
+        <div class="quote-en">“Fertility is not something you conquer. Rather maddeningly, there's no straight line between effort and reward.”</div>
+        <div class="quote-zh">生育不是靠意志力就能攻克的考题，努力和回报间并没有直线。</div>
+      </div>
+
+      <div class="cta-bar">你经历过「按标准答案拿高分却发现自己不喜欢」的时刻吗？评论区聊聊</div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">06 <span>/ 06</span></div>
+      <div class="swipe-hint">收藏备用 · 持续拆解海外高分非虚构</div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const cardNum = params.get('card');
+  if (cardNum) {
+    document.body.classList.add('single-mode');
+    const target = document.querySelector(`.card[data-card="${cardNum}"]`);
+    if (target) target.classList.add('active');
+  }
+</script>
+</body>
+</html>

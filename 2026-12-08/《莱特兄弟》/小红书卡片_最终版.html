@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小红书最终版卡片 · 莱特兄弟</title>
+<style>
+  :root {
+    --bg: #F6F3EC;
+    --surface: #FFFFFF;
+    --surface-tint: #EFECE3;
+    --ink: #181818;
+    --ink-soft: #4A4A46;
+    --ink-muted: #7C7971;
+    --line: #DED9CC;
+    --accent: #B83A2A;
+    --accent-soft: #F7E8E5;
+    --teal: #1D5A61;
+    --teal-soft: #E5F0F1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #232321; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .gallery { display: flex; flex-wrap: wrap; gap: 32px; padding: 40px; justify-content: center; }
+  body.single-mode { background: var(--bg); overflow: hidden; }
+  body.single-mode .gallery { padding: 0; gap: 0; display: block; }
+
+  .card {
+    width: 1080px; height: 1440px; background: var(--bg); position: relative;
+    display: flex; flex-direction: column; padding: 68px 76px 60px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    background-image: radial-gradient(rgba(24,24,24,0.055) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  body.single-mode .card { display: none; box-shadow: none; }
+  body.single-mode .card.active { display: flex; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 2px solid var(--ink); margin-bottom: 44px; flex-shrink: 0; }
+  .brand { font-size: 24px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink); white-space: nowrap; }
+  .series-tag { font-size: 22px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.06em; text-align: right; white-space: nowrap; }
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .bottom-bar { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1.5px solid var(--line); margin-top: 32px; flex-shrink: 0; }
+  .page-num { font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: 0.08em; white-space: nowrap; }
+  .page-num span { color: var(--ink-muted); font-weight: 500; }
+  .swipe-hint { font-size: 22px; color: var(--ink-muted); font-weight: 500; text-align: right; white-space: nowrap; }
+
+  .eyebrow { display: inline-flex; align-items: center; align-self: flex-start; padding: 10px 22px; border-radius: 999px; font-size: 24px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 28px; white-space: nowrap; }
+  .eyebrow.red { background: var(--accent-soft); color: var(--accent); }
+  .eyebrow.teal { background: var(--teal-soft); color: var(--teal); }
+  .eyebrow.dark { background: var(--ink); color: #F6F3EC; }
+
+  .h1-cover { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 58px; font-weight: 800; line-height: 1.28; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 40px; }
+  .h1-cover .hl { color: var(--accent); }
+  .h2-page { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 50px; font-weight: 800; line-height: 1.28; color: var(--ink); margin-bottom: 34px; }
+
+  .book-card { background: var(--surface); border: 2px solid var(--ink); border-radius: 20px; padding: 34px 40px; margin-bottom: 34px; box-shadow: 10px 10px 0 var(--ink); }
+  .book-en { font-size: 22px; font-weight: 700; color: var(--teal); letter-spacing: 0.02em; margin-bottom: 10px; }
+  .book-zh { font-size: 40px; font-weight: 800; color: var(--ink); margin-bottom: 14px; }
+  .book-meta { font-size: 23px; color: var(--ink-soft); line-height: 1.5; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+  .stat-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 26px 24px; }
+  .stat-val { font-size: 46px; font-weight: 800; color: var(--accent); line-height: 1.1; margin-bottom: 8px; white-space: nowrap; }
+  .stat-val.teal { color: var(--teal); }
+  .stat-val.dark { color: var(--ink); }
+  .stat-label { font-size: 22px; color: var(--ink-soft); font-weight: 500; white-space: nowrap; }
+  .cover-footer-box { margin-top: auto; background: var(--ink); color: #F6F3EC; border-radius: 16px; padding: 28px 34px; font-size: 25px; line-height: 1.55; font-weight: 500; }
+  .cover-footer-box strong { color: #F2B5A7; }
+
+  .hero-metric { display: flex; align-items: center; gap: 30px; background: var(--accent); color: #FFFFFF; border-radius: 20px; padding: 32px 38px; margin-bottom: 32px; }
+  .hero-metric-num { font-size: 56px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .hero-metric-desc { font-size: 25px; line-height: 1.48; opacity: 0.96; }
+
+  .point-list { display: flex; flex-direction: column; gap: 22px; flex: 1; }
+  .point-item { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 32px; display: flex; gap: 22px; align-items: flex-start; }
+  .point-num { width: 48px; height: 48px; border-radius: 12px; background: var(--ink); color: #FFF; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .point-title { font-size: 30px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  .point-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+
+  .compare-stack { display: flex; flex-direction: column; gap: 24px; flex: 1; }
+  .era-card { background: var(--surface); border-radius: 20px; padding: 32px 36px; border: 1.5px solid var(--line); border-left: 10px solid var(--teal); }
+  .era-card.after { border-left-color: var(--accent); }
+  .era-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; gap: 16px; }
+  .era-time { font-size: 24px; font-weight: 800; color: var(--teal); letter-spacing: 0.04em; white-space: nowrap; }
+  .era-card.after .era-time { color: var(--accent); }
+  .era-badge { font-size: 21px; font-weight: 700; padding: 6px 16px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); text-align: right; white-space: nowrap; }
+  .era-card.after .era-badge { background: var(--accent-soft); color: var(--accent); }
+  .era-title { font-size: 32px; font-weight: 800; margin-bottom: 12px; color: var(--ink); }
+  .era-body { font-size: 25px; line-height: 1.6; color: var(--ink-soft); }
+  .takeaway-banner { margin-top: auto; background: var(--surface-tint); border: 1.5px solid var(--ink); border-radius: 16px; padding: 26px 32px; font-size: 26px; line-height: 1.56; font-weight: 700; color: var(--ink); }
+
+  .flow-stack { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .flow-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .flow-step { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 8px; }
+  .flow-title { font-size: 31px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+  .flow-desc { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .flow-arrow { text-align: center; font-size: 28px; font-weight: 800; color: var(--ink-muted); line-height: 1; }
+
+  .rating-panel { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 34px; margin-bottom: 24px; }
+  .rating-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+  .rating-score { font-size: 40px; font-weight: 800; color: var(--ink); }
+  .rating-score span { font-size: 24px; color: var(--ink-muted); font-weight: 500; margin-left: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; font-size: 22px; color: var(--ink-soft); }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-label { width: 84px; font-weight: 700; white-space: nowrap; }
+  .bar-track { flex: 1; height: 18px; background: var(--surface-tint); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--teal); }
+  .bar-fill.low { background: var(--accent); }
+  .bar-pct { width: 72px; text-align: right; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+  .pros-cons { display: flex; flex-direction: column; gap: 20px; flex: 1; }
+  .review-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 32px; }
+  .review-box.pros { border-top: 8px solid var(--teal); }
+  .review-box.cons { border-top: 8px solid var(--accent); }
+  .review-head { font-size: 29px; font-weight: 800; margin-bottom: 12px; }
+  .review-box.pros .review-head { color: var(--teal); }
+  .review-box.cons .review-head { color: var(--accent); }
+  .review-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .review-list li { font-size: 24px; line-height: 1.55; color: var(--ink-soft); padding-left: 24px; position: relative; }
+  .review-list li::before { content: "•"; position: absolute; left: 4px; font-weight: 800; color: var(--ink); }
+
+  .verdict-grid { display: flex; flex-direction: column; gap: 22px; margin-bottom: 24px; }
+  .verdict-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .verdict-card.yes { border-left: 10px solid var(--teal); }
+  .verdict-card.skip { border-left: 10px solid var(--ink-muted); }
+  .verdict-title { font-size: 30px; font-weight: 800; margin-bottom: 10px; color: var(--ink); }
+  .verdict-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .quote-card { background: var(--ink); color: #F6F3EC; border-radius: 20px; padding: 32px 38px; margin-bottom: 22px; }
+  .quote-en { font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-style: italic; line-height: 1.44; margin-bottom: 14px; color: #F2B5A7; }
+  .quote-zh { font-size: 25px; line-height: 1.5; color: #F6F3EC; font-weight: 600; }
+  .cta-bar { margin-top: auto; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 16px; padding: 24px 32px; text-align: center; font-size: 25px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="gallery">
+
+  <!-- CARD 1 -->
+  <section class="card" data-card="1">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">GOODREADS 2015 历史决赛</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">2015 最佳历史与传记决赛 · 11820 票</div>
+      <h1 class="h1-cover">砸 5 万美元的专家惨败，<br>两个修车工只花 <span class="hl">1 千美元</span>飞上天</h1>
+
+      <div class="book-card">
+        <div class="book-en">The Wright Brothers</div>
+        <div class="book-zh">《莱特兄弟》</div>
+        <div class="book-meta">作者：David McCullough（大卫·麦卡洛） · 2015 年 5 月出版</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-val">4.18</div>
+          <div class="stat-label">Goodreads 均分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val teal">10.2万+</div>
+          <div class="stat-label">海外读者评分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val dark">7800+</div>
+          <div class="stat-label">真实书评提炼</div>
+        </div>
+      </div>
+
+      <div class="cover-footer-box">
+        <strong>理性拆书导览：</strong>官方豪赌 vs 自行车铺 × 自制风洞破局 × 传记滤镜争议
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">01 <span>/ 06</span></div>
+      <div class="swipe-hint">左滑看核心干货 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 2 -->
+  <section class="card" data-card="2">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">莱特兄弟 · 反常识起点</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">01 / 飞上天的关键根本不是马力</div>
+      <h2 class="h2-page">先解决在空中怎么不翻车，<br>最后才装发动机</h2>
+
+      <div class="hero-metric">
+        <div class="hero-metric-num">&lt;$1000</div>
+        <div class="hero-metric-desc">莱特兄弟造出人类第一架动力飞机的总花费不到一千美元，连对手政府拨款的五十分之一都不到。</div>
+      </div>
+
+      <div class="point-list">
+        <div class="point-item">
+          <div class="point-num">1</div>
+          <div>
+            <div class="point-title">当时所有强队都押错了顺序</div>
+            <div class="point-body">欧洲和美国的航空先驱普遍迷信“只要发动机马力够大、翅膀够宽，机器就能硬飞起来”，把重心全压在蒸汽机和弹射器上。</div>
+          </div>
+        </div>
+
+        <div class="point-item">
+          <div class="point-num">2</div>
+          <div>
+            <div class="point-title">修自行车留下的平衡直觉</div>
+            <div class="point-body">兄弟俩每天卖车修车，非常清楚人不是靠车架稳住自己，而是靠微调重心维持动态平衡。他们把飞机的三维姿态控制放到了第一位。</div>
+          </div>
+        </div>
+
+        <div class="point-item">
+          <div class="point-num">3</div>
+          <div>
+            <div class="point-title">权威公式竟然全都是错的</div>
+            <div class="point-body">1901 年滑翔测试接连失败后，他们怀疑教科书上的斯米顿空气阻力系数出错，动手重测后发现前人高估了升力数据。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">02 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：五万美元为什么打水漂 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 3 -->
+  <section class="card" data-card="3">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">莱特兄弟 · 路线对比</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">02 / 同一片天空下的两条路线</div>
+      <h2 class="h2-page">官方首席科学家与<br>草根修车铺的对决</h2>
+
+      <div class="compare-stack">
+        <div class="era-card">
+          <div class="era-head">
+            <div class="era-time">塞缪尔·兰利 · 国家队</div>
+            <div class="era-badge">5 万美元拨款</div>
+          </div>
+          <div class="era-title">史密森尼学会秘书长：只管堆马力</div>
+          <div class="era-body">
+            美国战争部重金资助的顶级学者，雇佣专职技师打造重型发动机与屋顶弹射船。自己从不亲自试飞，1903 年两次公开发射当场一头扎进波托马克河，被媒体嘲笑成“昂贵的废铁”。
+          </div>
+        </div>
+
+        <div class="era-card after">
+          <div class="era-head">
+            <div class="era-time">莱特兄弟 · 自行车店</div>
+            <div class="era-badge">自费不到 1000 美元</div>
+          </div>
+          <div class="era-title">高中没毕业的两兄弟：先拿滑翔机试错</div>
+          <div class="era-body">
+            用修车赚来的利润买木材和细布，每年秋天带着姐姐凯瑟琳的汇款去北卡海滩吹大风。摔坏了就地拆修，先练出上千次可控无动力滑翔，九天后在无人围观的沙丘完成首飞。
+          </div>
+        </div>
+
+        <div class="takeaway-banner">
+          书里最醒目的一笔账：资源和头衔能买来昂贵引擎，但买不来贴着沙丘摔出一千次肌肉记忆的耐心。
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">03 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：二楼木箱里的风洞实验 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 4 -->
+  <section class="card" data-card="4">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">莱特兄弟 · 工程拆解</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">03 / 三步把玄学做成硬科学</div>
+      <h2 class="h2-page">没有大学实验室，怎么造出飞机？</h2>
+
+      <div class="flow-stack">
+        <div class="flow-card">
+          <div class="flow-step">STEP 01 · 质疑权威表格</div>
+          <div class="flow-title">在修车铺二楼搭一个 1.8 米木头风洞</div>
+          <div class="flow-desc">他们用废弃淀粉盒、钢锯片和电风扇拼出简易风洞，一个冬天实测 200 多种机翼弧度，亲手推翻了欧洲航空权威沿用几十年的升力常数。</div>
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-card">
+          <div class="flow-step">STEP 02 · 攻克三维操控</div>
+          <div class="flow-title">扭曲机翼解决“一转弯就翻车”</div>
+          <div class="flow-desc">观察秃鹫盘旋时微调翅尖的动作后，发明翘曲机翼联动方向舵的机构，让飞行员像骑车拐弯一样同时控制俯仰、横滚与偏航。</div>
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-card">
+          <div class="flow-step">STEP 03 · 轻量收口上天</div>
+          <div class="flow-title">买不到轻引擎，让店员帮忙现铸一个</div>
+          <div class="flow-desc">汽车厂全拒绝接单，他们直接让自行车店技师查理·泰勒用铸铝手搓出 12 马力引擎，1903 年 12 月 17 日完成 12 秒与 59 秒四次历史性飞行。</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">04 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：Goodreads 正反书评 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 5 -->
+  <section class="card" data-card="5">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">莱特兄弟 · 海外口碑</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">04 / 7800 条书评两面看</div>
+      <h2 class="h2-page">Goodreads 读者在夸什么、挑什么？</h2>
+
+      <div class="rating-panel">
+        <div class="rating-top">
+          <div class="rating-score">4.18 <span>/ 5.0（10.2万+评分）</span></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">5 星</div>
+          <div class="bar-track"><div class="bar-fill" style="width: 45%"></div></div>
+          <div class="bar-pct">45%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">4 星</div>
+          <div class="bar-track"><div class="bar-fill" style="width: 35%"></div></div>
+          <div class="bar-pct">35%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">3 星</div>
+          <div class="bar-track"><div class="bar-fill low" style="width: 12%"></div></div>
+          <div class="bar-pct">12%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">1-2 星</div>
+          <div class="bar-track"><div class="bar-fill low" style="width: 5%"></div></div>
+          <div class="bar-pct">5%</div>
+        </div>
+      </div>
+
+      <div class="pros-cons">
+        <div class="review-box pros">
+          <div class="review-head">高赞好评（为什么打 4-5 星）</div>
+          <ul class="review-list">
+            <li>普利策奖得主把家族书信、日记写得像电影一样抓人，特别是姐姐凯瑟琳帮兄弟俩社交公关、攒经费的细节极动人。</li>
+            <li>毫无机械基础也能顺畅读完，1908 年巴黎试飞征服欧洲怀疑论者的桥段让无数读者看得热血沸腾。</li>
+          </ul>
+        </div>
+
+        <div class="review-box cons">
+          <div class="review-head">犀利差评（为什么扣分）</div>
+          <ul class="review-list">
+            <li>带着浓重的“美国英雄滤镜”，对兄弟俩成名后狂打专利官司、死磕竞争对手甚至拖慢美国早期航空业的暗面一笔带过。</li>
+            <li>硬核航空工程细节偏浅，冲着空气动力学与螺旋桨数学推导来的读者会觉得不够解渴。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">05 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：30 秒阅读决策 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 6 -->
+  <section class="card" data-card="6">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">莱特兄弟 · 阅读决策</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">05 / 值不值得啃原书</div>
+      <h2 class="h2-page">30 秒决定：这本书适合谁读？</h2>
+
+      <div class="verdict-grid">
+        <div class="verdict-card yes">
+          <div class="verdict-title">推荐读原版的人</div>
+          <div class="verdict-body">喜欢扎实档案写就的人物传记、想看普通工程师如何在零资助下完成冷启动的创业者或工科读者，全书 300 多页节奏极顺。</div>
+        </div>
+
+        <div class="verdict-card skip">
+          <div class="verdict-title">看完这 6 页就够了的人</div>
+          <div class="verdict-body">专门找硬核流体力学公式、或者只想看现代专利垄断反面案例的读者，原书的温情基调未必符合预期。</div>
+        </div>
+      </div>
+
+      <div class="quote-card">
+        <div class="quote-en">“The chief need was skill rather than machinery. It was impossible to fly without both knowledge and skill—of this Wilbur was already certain—and skill came only from experience—experience in the air.”</div>
+        <div class="quote-zh">最缺的不是机器，而是操控技艺。没有知识与技艺就不可能飞起来，威尔伯对此深信不疑，而技艺只能来自真实升空的经验。</div>
+      </div>
+
+      <div class="cta-bar">你印象最深的一次“草根逆袭专家”故事是什么？评论区聊聊</div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">06 <span>/ 06</span></div>
+      <div class="swipe-hint">收藏备用 · 持续更新海外榜首拆书</div>
+    </div>
+  </section>
+
+</div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const cardNum = params.get('card');
+  if (cardNum) {
+    document.body.classList.add('single-mode');
+    const target = document.querySelector(`.card[data-card="${cardNum}"]`);
+    if (target) target.classList.add('active');
+  }
+</script>
+</body>
+</html>

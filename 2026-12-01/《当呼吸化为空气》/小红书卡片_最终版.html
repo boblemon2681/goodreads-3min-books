@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小红书最终版卡片 · 当呼吸化为空气</title>
+<style>
+  :root {
+    --bg: #F6F3EC;
+    --surface: #FFFFFF;
+    --surface-tint: #EFECE3;
+    --ink: #181818;
+    --ink-soft: #4A4A46;
+    --ink-muted: #7C7971;
+    --line: #DED9CC;
+    --accent: #B83A2A;
+    --accent-soft: #F7E8E5;
+    --teal: #1D5A61;
+    --teal-soft: #E5F0F1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #232321; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .gallery { display: flex; flex-wrap: wrap; gap: 32px; padding: 40px; justify-content: center; }
+  body.single-mode { background: var(--bg); overflow: hidden; }
+  body.single-mode .gallery { padding: 0; gap: 0; display: block; }
+
+  .card {
+    width: 1080px; height: 1440px; background: var(--bg); position: relative;
+    display: flex; flex-direction: column; padding: 68px 76px 60px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    background-image: radial-gradient(rgba(24,24,24,0.055) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  body.single-mode .card { display: none; box-shadow: none; }
+  body.single-mode .card.active { display: flex; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 2px solid var(--ink); margin-bottom: 44px; flex-shrink: 0; }
+  .brand { font-size: 24px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink); white-space: nowrap; }
+  .series-tag { font-size: 22px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.06em; text-align: right; white-space: nowrap; }
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .bottom-bar { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1.5px solid var(--line); margin-top: 32px; flex-shrink: 0; }
+  .page-num { font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: 0.08em; white-space: nowrap; }
+  .page-num span { color: var(--ink-muted); font-weight: 500; }
+  .swipe-hint { font-size: 22px; color: var(--ink-muted); font-weight: 500; text-align: right; white-space: nowrap; }
+
+  .eyebrow { display: inline-flex; align-items: center; align-self: flex-start; padding: 10px 22px; border-radius: 999px; font-size: 24px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 28px; white-space: nowrap; }
+  .eyebrow.red { background: var(--accent-soft); color: var(--accent); }
+  .eyebrow.teal { background: var(--teal-soft); color: var(--teal); }
+  .eyebrow.dark { background: var(--ink); color: #F6F3EC; }
+
+  .h1-cover { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 62px; font-weight: 800; line-height: 1.28; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 40px; }
+  .h1-cover .hl { color: var(--accent); }
+  .h2-page { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 52px; font-weight: 800; line-height: 1.28; color: var(--ink); margin-bottom: 34px; }
+
+  .book-card { background: var(--surface); border: 2px solid var(--ink); border-radius: 20px; padding: 34px 40px; margin-bottom: 34px; box-shadow: 10px 10px 0 var(--ink); }
+  .book-en { font-size: 24px; font-weight: 700; color: var(--teal); letter-spacing: 0.02em; margin-bottom: 10px; }
+  .book-zh { font-size: 40px; font-weight: 800; color: var(--ink); margin-bottom: 14px; }
+  .book-meta { font-size: 24px; color: var(--ink-soft); line-height: 1.5; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+  .stat-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 26px 24px; }
+  .stat-val { font-size: 46px; font-weight: 800; color: var(--accent); line-height: 1.1; margin-bottom: 8px; white-space: nowrap; }
+  .stat-val.teal { color: var(--teal); }
+  .stat-val.dark { color: var(--ink); }
+  .stat-label { font-size: 22px; color: var(--ink-soft); font-weight: 500; white-space: nowrap; }
+  .cover-footer-box { margin-top: auto; background: var(--ink); color: #F6F3EC; border-radius: 16px; padding: 28px 34px; font-size: 25px; line-height: 1.55; font-weight: 500; }
+  .cover-footer-box strong { color: #F2B5A7; }
+
+  .hero-metric { display: flex; align-items: center; gap: 30px; background: var(--accent); color: #FFFFFF; border-radius: 20px; padding: 32px 38px; margin-bottom: 32px; }
+  .hero-metric-num { font-size: 62px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .hero-metric-desc { font-size: 25px; line-height: 1.48; opacity: 0.96; }
+
+  .point-list { display: flex; flex-direction: column; gap: 22px; flex: 1; }
+  .point-item { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 32px; display: flex; gap: 22px; align-items: flex-start; }
+  .point-num { width: 48px; height: 48px; border-radius: 12px; background: var(--ink); color: #FFF; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .point-title { font-size: 30px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  .point-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+
+  .compare-stack { display: flex; flex-direction: column; gap: 24px; flex: 1; }
+  .era-card { background: var(--surface); border-radius: 20px; padding: 32px 36px; border: 1.5px solid var(--line); border-left: 10px solid var(--teal); }
+  .era-card.after { border-left-color: var(--accent); }
+  .era-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; gap: 16px; }
+  .era-time { font-size: 24px; font-weight: 800; color: var(--teal); letter-spacing: 0.04em; white-space: nowrap; }
+  .era-card.after .era-time { color: var(--accent); }
+  .era-badge { font-size: 21px; font-weight: 700; padding: 6px 16px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); text-align: right; white-space: nowrap; }
+  .era-card.after .era-badge { background: var(--accent-soft); color: var(--accent); }
+  .era-title { font-size: 32px; font-weight: 800; margin-bottom: 12px; color: var(--ink); }
+  .era-body { font-size: 25px; line-height: 1.6; color: var(--ink-soft); }
+  .takeaway-banner { margin-top: auto; background: var(--surface-tint); border: 1.5px solid var(--ink); border-radius: 16px; padding: 26px 32px; font-size: 26px; line-height: 1.56; font-weight: 700; color: var(--ink); }
+
+  .flow-stack { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .flow-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .flow-step { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 8px; }
+  .flow-title { font-size: 31px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+  .flow-desc { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .flow-arrow { text-align: center; font-size: 28px; font-weight: 800; color: var(--ink-muted); line-height: 1; }
+
+  .rating-panel { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 34px; margin-bottom: 24px; }
+  .rating-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+  .rating-score { font-size: 40px; font-weight: 800; color: var(--ink); }
+  .rating-score span { font-size: 24px; color: var(--ink-muted); font-weight: 500; margin-left: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; font-size: 22px; color: var(--ink-soft); }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-label { width: 84px; font-weight: 700; white-space: nowrap; }
+  .bar-track { flex: 1; height: 18px; background: var(--surface-tint); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--teal); }
+  .bar-fill.low { background: var(--accent); }
+  .bar-pct { width: 72px; text-align: right; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+  .pros-cons { display: flex; flex-direction: column; gap: 20px; flex: 1; }
+  .review-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 32px; }
+  .review-box.pros { border-top: 8px solid var(--teal); }
+  .review-box.cons { border-top: 8px solid var(--accent); }
+  .review-head { font-size: 29px; font-weight: 800; margin-bottom: 12px; }
+  .review-box.pros .review-head { color: var(--teal); }
+  .review-box.cons .review-head { color: var(--accent); }
+  .review-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .review-list li { font-size: 24px; line-height: 1.55; color: var(--ink-soft); padding-left: 24px; position: relative; }
+  .review-list li::before { content: "•"; position: absolute; left: 4px; font-weight: 800; color: var(--ink); }
+
+  .verdict-grid { display: flex; flex-direction: column; gap: 22px; margin-bottom: 24px; }
+  .verdict-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .verdict-card.yes { border-left: 10px solid var(--teal); }
+  .verdict-card.skip { border-left: 10px solid var(--ink-muted); }
+  .verdict-title { font-size: 30px; font-weight: 800; margin-bottom: 10px; color: var(--ink); }
+  .verdict-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .quote-card { background: var(--ink); color: #F6F3EC; border-radius: 20px; padding: 32px 38px; margin-bottom: 22px; }
+  .quote-en { font-family: Georgia, "Times New Roman", serif; font-size: 30px; font-style: italic; line-height: 1.42; margin-bottom: 14px; color: #F2B5A7; }
+  .quote-zh { font-size: 26px; line-height: 1.5; color: #F6F3EC; font-weight: 600; }
+  .cta-bar { margin-top: auto; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 16px; padding: 24px 32px; text-align: center; font-size: 25px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="gallery">
+
+  <!-- CARD 1 -->
+  <section class="card" data-card="1">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">GOODREADS 2016 #1</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">2016 年度最佳回忆录 · 第 1 名</div>
+      <h1 class="h1-cover">拿着手术刀的脑外科医生，<br>36岁读懂了自己的<span class="hl">肺癌CT</span></h1>
+
+      <div class="book-card">
+        <div class="book-en">When Breath Becomes Air</div>
+        <div class="book-zh">《当呼吸化为空气》</div>
+        <div class="book-meta">作者：Paul Kalanithi（保罗·卡拉尼什） · 2016 年 1 月出版</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-val">4.41</div>
+          <div class="stat-label">Goodreads 均分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val teal">86.5万+</div>
+          <div class="stat-label">海外读者评分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val dark">7万+</div>
+          <div class="stat-label">真实书评提炼</div>
+        </div>
+      </div>
+
+      <div class="cover-footer-box">
+        <strong>理性拆书导览：</strong>医患身份对调 × 统计概率与临床决策 × 海外正反书评
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">01 <span>/ 06</span></div>
+      <div class="swipe-hint">左滑看核心干货 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 2 -->
+  <section class="card" data-card="2">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">当呼吸化为空气 · 核心视角</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">01 / 反常识起点</div>
+      <h2 class="h2-page">临床医学训练人看概率，<br>病人只想知道还剩多少时间</h2>
+
+      <div class="hero-metric">
+        <div class="hero-metric-num">36岁</div>
+        <div class="hero-metric-desc">距离熬完七年斯坦福神经外科住院医只差几个月，卡拉尼什查出双肺转移性IV期肺癌。</div>
+      </div>
+
+      <div class="point-list">
+        <div class="point-item">
+          <div class="point-num">1</div>
+          <div>
+            <div class="point-title">主刀医生与病人的身份割裂</div>
+            <div class="point-body">他平时每天帮患者判别手术会不会毁掉语言区，轮到自己穿病号服时，熟悉医学术语反而放大了失控感。</div>
+          </div>
+        </div>
+
+        <div class="point-item">
+          <div class="point-num">2</div>
+          <div>
+            <div class="point-title">统计中位数救不了具体的人生</div>
+            <div class="point-body">主治医师艾玛拒绝给他“还剩几个月”的预测，因为生存曲线的横轴对个体毫无指导，人只能按当下价值选路。</div>
+          </div>
+        </div>
+
+        <div class="point-item">
+          <div class="point-num">3</div>
+          <div>
+            <div class="point-title">全书真正拆解的命题</div>
+            <div class="point-body">当职业生涯被突然清空，决定手术做不做、孩子生不生的依据，是临床统计还是个人伦理排序。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">02 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：白大褂前后的两套标尺 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 3 -->
+  <section class="card" data-card="3">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">当呼吸化为空气 · 角色反转</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">02 / 双重现场</div>
+      <h2 class="h2-page">同一间医院里，<br>医生与病人看到的不是一件事</h2>
+
+      <div class="compare-stack">
+        <div class="era-card">
+          <div class="era-head">
+            <div class="era-time">穿白大褂时 · 神经外科医生</div>
+            <div class="era-badge">工具理性</div>
+          </div>
+          <div class="era-title">把手术风险折算成“什么还值得保住”</div>
+          <div class="era-body">
+            斯坦福文学硕士出身的他，先去读医就是想弄清大脑与意义的关系。进手术室前他追求稳准，后来才明白医生最大的责任不是延长心跳，而是弄清患者失去什么后宁愿不再醒来。
+          </div>
+        </div>
+
+        <div class="era-card after">
+          <div class="era-head">
+            <div class="era-time">穿病号服后 · 晚期肺癌患者</div>
+            <div class="era-badge">存在失重</div>
+          </div>
+          <div class="era-title">目标不再固定，三个月换一套坐标系</div>
+          <div class="era-body">
+            刚确诊时他停下工作准备告别，靶向药起效后他居然重返手术台连站十几个小时；肿瘤耐药复发后，他又决定留下一本未完的书和女儿凯迪。
+          </div>
+        </div>
+
+        <div class="takeaway-banner">
+          书里最清醒的发现：疾病最棘手的地方不在肉体痛苦，而在于你的价值排序会随着体检单反复重洗。
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">03 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：他怎样做最后三个决定 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 4 -->
+  <section class="card" data-card="4">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">当呼吸化为空气 · 抉择机制</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">03 / 人生清零后的三步推演</div>
+      <h2 class="h2-page">明知终点很近，<br>他按什么顺序做重大决定？</h2>
+
+      <div class="flow-stack">
+        <div class="flow-card">
+          <div class="flow-step">STEP 01 · 剥离时间预期</div>
+          <div class="flow-title">先戒掉对生存曲线的执念</div>
+          <div class="flow-desc">看清“20%五年生存率”对单个病人毫无意义后，他不再用“还有几个月”倒推今天，而是问眼前能承受什么。</div>
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-card">
+          <div class="flow-step">STEP 02 · 评估不可逆代价</div>
+          <div class="flow-title">在“保命”与“做自己”之间划线</div>
+          <div class="flow-desc">只要手指和大脑还清醒，他就坚持回手术台带住院医；哪怕为此耗尽体力，也不愿躺着耗完稳定期。</div>
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-card">
+          <div class="flow-step">STEP 03 · 交出接力棒</div>
+          <div class="flow-title">生育决定与妻子露西的尾声</div>
+          <div class="flow-desc">夫妻俩讨论后决定生下女儿，并在他2015年3月去世后由同样当医生的妻子写完尾声，把个人经验变成公共记录。</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">04 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：Goodreads 正反书评 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 5 -->
+  <section class="card" data-card="5">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">当呼吸化为空气 · 海外口碑</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">04 / 7 万条书评两面看</div>
+      <h2 class="h2-page">86万人打出4.41分，<br>为什么也有人不买账？</h2>
+
+      <div class="rating-panel">
+        <div class="rating-top">
+          <div class="rating-score">4.41 <span>/ 5.0（86.5万+评分）</span></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">5 星</div>
+          <div class="bar-track"><div class="bar-fill" style="width: 57%"></div></div>
+          <div class="bar-pct">57%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">4 星</div>
+          <div class="bar-track"><div class="bar-fill" style="width: 29%"></div></div>
+          <div class="bar-pct">29%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">3 星</div>
+          <div class="bar-track"><div class="bar-fill low" style="width: 9%"></div></div>
+          <div class="bar-pct">9%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">1-2 星</div>
+          <div class="bar-track"><div class="bar-fill low" style="width: 2%"></div></div>
+          <div class="bar-pct">~2%</div>
+        </div>
+      </div>
+
+      <div class="pros-cons">
+        <div class="review-box pros">
+          <div class="review-head">高赞好评（为什么打 5 星）</div>
+          <ul class="review-list">
+            <li>很少有书能让医学精准度与文学节制感并存，克制不煽情反而后劲极大。</li>
+            <li>妻子露西补写的尾声补全了临终病房的另一双眼睛，使全书结构真正闭环落地。</li>
+          </ul>
+        </div>
+
+        <div class="review-box cons">
+          <div class="review-head">犀利差评（为什么打低分）</div>
+          <ul class="review-list">
+            <li>前半本回顾文学学历与医学院生涯节奏偏慢，部分读者觉得精英学术腔太重。</li>
+            <li>书名与遗作光环带来极高情感预期，少部分人认为哲思引用偏多、临床细节偏少。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">05 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：30 秒阅读决策 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 6 -->
+  <section class="card" data-card="6">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">当呼吸化为空气 · 阅读决策</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">05 / 值不值得啃原书</div>
+      <h2 class="h2-page">30 秒决定：这本书适合谁读？</h2>
+
+      <div class="verdict-grid">
+        <div class="verdict-card yes">
+          <div class="verdict-title">推荐读原版的人</div>
+          <div class="verdict-body">医学从业者、在高压职业里焦虑“意义”的人，或者想读一本不靠廉价煽情就能讲透医患边界的非虚构作品，全书只有两百多页，两晚就能读完。</div>
+        </div>
+
+        <div class="verdict-card skip">
+          <div class="verdict-title">看完这 6 页就够了的人</div>
+          <div class="verdict-body">近期情绪本身比较低落、不想承受沉重死亡叙事，或者对西方文学哲学典故不感兴趣的读者，记住医患标尺反转和概率局限就够了。</div>
+        </div>
+      </div>
+
+      <div class="quote-card">
+        <div class="quote-en">“The angst of facing mortality has no remedy in probability.”</div>
+        <div class="quote-zh">面对死亡的焦虑，概率统计给不出解药。</div>
+      </div>
+
+      <div class="cta-bar">你更习惯先看数字概率，还是先按当下价值做决定？评论区聊聊</div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">06 <span>/ 06</span></div>
+      <div class="swipe-hint">收藏备用 · 持续更新海外榜首拆书</div>
+    </div>
+  </section>
+
+</div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const cardNum = params.get('card');
+  if (cardNum) {
+    document.body.classList.add('single-mode');
+    const target = document.querySelector(`.card[data-card="${cardNum}"]`);
+    if (target) target.classList.add('active');
+  }
+</script>
+</body>
+</html>
